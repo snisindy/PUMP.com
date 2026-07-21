@@ -36,7 +36,7 @@
     </nav>
 
     <!-- ============================================== -->
-    <!-- หน้าบ้านของผู้ใช้งานทั่วไป (Main Application) -->
+    <!-- หน้าบ้านของผู้ใช้งานทั่วไป -->
     <!-- ============================================== -->
     <div id="mainAppView">
         <div class="banner-gradient max-w-4xl mx-auto px-6 py-10 mb-6 text-center border-b border-gray-200 shadow-sm rounded-b-xl">
@@ -174,20 +174,17 @@
     <!-- ระบบจัดการหลังบ้าน (Admin Panel) -->
     <!-- ============================================== -->
     <div id="adminAppView" class="hidden max-w-4xl mx-auto px-4 mb-8 mt-6">
-        
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-black text-gray-900">แผงควบคุมระบบ (Admin)</h2>
             <button onclick="exitAdminMode()" class="bg-gray-200 text-black px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-300">กลับหน้าร้าน</button>
         </div>
 
-        <!-- 1. ดึง API ต้นทาง -->
         <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm mb-6">
             <h3 class="text-lg font-bold mb-2">1. ซิงค์ข้อมูลบริการจากเว็บไซต์หลัก</h3>
             <p class="text-sm text-gray-500 mb-4">ดึงบริการอัปเดตล่าสุดจาก API ต้นทาง มาพักไว้ในระบบ เพื่อเตรียมนำไปตั้งราคา</p>
             <button onclick="adminSyncApiNow()" id="syncApiBtn" class="bg-black text-white px-5 py-2.5 rounded-lg text-sm font-bold w-full sm:w-auto">เริ่มซิงค์ข้อมูล</button>
         </div>
 
-        <!-- 2. เพิ่มสินค้าและตั้งราคา -->
         <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm mb-6">
             <h3 class="text-lg font-bold mb-4 border-b pb-2">2. เพิ่มหรือแก้ไขบริการหน้าร้าน</h3>
             <div class="space-y-4">
@@ -235,12 +232,10 @@
                         <input type="text" id="adminTime" class="w-full p-2 border border-gray-300 rounded-lg text-sm" value="1-24 ชั่วโมง">
                     </div>
                 </div>
-
                 <button onclick="adminSaveService()" id="adminSaveBtn" class="bg-gray-900 text-white px-5 py-3 rounded-xl text-sm font-bold w-full mt-2">บันทึกเพื่อเปิดขาย</button>
             </div>
         </div>
 
-        <!-- 3. รายการที่กำลังขาย -->
         <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
             <h3 class="text-lg font-bold mb-4 border-b pb-2">3. บริการที่เปิดขายอยู่หน้าร้าน</h3>
             <div class="overflow-x-auto">
@@ -269,7 +264,7 @@
         // =====================================
         // URL WEB APP
         // =====================================
-        const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzEplG2j4doUng19dD9ncOqk4lMlk40P9V310csP_MVxMv_UKUnQn0O4fUc_kyBHJJ6/exec"; 
+        const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwnisuAQW4eKu3EFoKIuRerkn0KzZHA2ChLqJWZ8ixx3ekuzQJcenn7cf4VZA6cqGm0/exec"; 
         
         // State
         let allServices = [];
@@ -285,13 +280,27 @@
             fetchServices();
         };
 
+        // ฟังก์ชันครอบสำหรับดักจับ Error แบบละเอียด
         async function gasRequest(payload) {
-            const res = await fetch(GAS_API_URL, { 
-                method: "POST", 
-                headers: { "Content-Type": "text/plain;charset=utf-8" }, 
-                body: JSON.stringify(payload) 
-            });
-            return await res.json();
+            try {
+                const res = await fetch(GAS_API_URL, { 
+                    method: "POST", 
+                    headers: { "Content-Type": "text/plain;charset=utf-8" }, 
+                    body: JSON.stringify(payload),
+                    redirect: "follow" 
+                });
+                
+                const textResponse = await res.text();
+                
+                try {
+                    return JSON.parse(textResponse);
+                } catch (jsonError) {
+                    console.error("ระบบไม่สามารถแปลงค่า JSON ได้:", textResponse);
+                    throw new Error("ข้อผิดพลาดจาก Google App Script: " + textResponse.substring(0, 100));
+                }
+            } catch (networkError) {
+                throw new Error(networkError.message);
+            }
         }
 
         // ==============================================
@@ -319,14 +328,14 @@
                 if(data.status === "success" && data.data.length > 0) {
                     allServices = data.data;
                     renderPlatforms();
-                    renderAdminActiveServices(); // เผื่อโหลดหน้าแอดมินด้วย
+                    renderAdminActiveServices(); 
                 } else {
                     document.getElementById("platformGrid").innerHTML = '<p class="text-sm text-gray-500 font-semibold col-span-full">ยังไม่มีบริการในระบบ<br>แอดมินกรุณาตั้งค่าเพื่อเริ่มขาย</p>';
                     allServices = [];
                     renderAdminActiveServices();
                 }
             } catch(e) { 
-                document.getElementById("platformGrid").innerHTML = '<p class="text-sm text-red-500 font-semibold col-span-full">เชื่อมต่อฐานข้อมูลล้มเหลว</p>';
+                document.getElementById("platformGrid").innerHTML = '<p class="text-sm text-red-500 font-semibold col-span-full">เชื่อมต่อฐานข้อมูลล้มเหลว<br>' + e.message + '</p>';
             }
         }
 
@@ -538,12 +547,12 @@
                     alert("ทำรายการสำเร็จ! รหัสคำสั่งซื้อคือ: " + data.orderId);
                     location.reload();
                 } else {
-                    alert("เกิดข้อผิดพลาด: " + data.message);
+                    alert("ข้อผิดพลาด: " + data.message);
                     btn.disabled = false;
                     btn.innerHTML = "ยืนยันและส่งคำสั่งซื้อ";
                 }
             } catch (e) {
-                alert("ระบบเครือข่ายมีปัญหา");
+                alert("คำสั่งซื้อล้มเหลว: " + e.message);
                 btn.disabled = false;
                 btn.innerHTML = "ยืนยันและส่งคำสั่งซื้อ";
             }
@@ -564,15 +573,16 @@
                     document.getElementById("ticketTopic").value = "";
                     document.getElementById("ticketMsg").value = "";
                     document.getElementById("ticketContact").value = "";
+                } else {
+                    alert("ข้อผิดพลาด: " + data.message);
                 }
-            } catch (e) { alert("ส่งข้อความล้มเหลว"); }
+            } catch (e) { alert("ส่งข้อความล้มเหลว: " + e.message); }
             btn.disabled = false;
             btn.innerHTML = "ส่งข้อความแจ้งเรื่อง";
         }
 
-
         // ==============================================
-        // ADMIN PANEL LOGIC (ระบบจัดการหลังบ้านผ่านเว็บ)
+        // ADMIN PANEL LOGIC 
         // ==============================================
         function enterAdminMode() {
             const pwd = prompt("รหัสผ่านผู้ดูแลระบบ:");
@@ -591,10 +601,9 @@
             document.getElementById("mainAppView").classList.remove("hidden");
             document.getElementById("adminNavBtn").classList.remove("hidden");
             document.getElementById("adminAppView").classList.add("hidden");
-            fetchServices(); // รีเฟรชหน้าร้าน
+            fetchServices();
         }
 
-        // ดึงรายการที่ซิงค์ไว้ใน API_Raw มาแสดงใน Select Option
         async function loadRawServices() {
             try {
                 const data = await gasRequest({ action: "getRawServices" });
@@ -605,11 +614,12 @@
                     rawServices.forEach(s => {
                         select.innerHTML += `<option value="${s.serviceId}">[ID: ${s.serviceId}] ${s.name.substring(0,60)}...</option>`;
                     });
+                } else {
+                    alert("โหลดข้อมูลล้มเหลว: " + data.message);
                 }
-            } catch (e) { console.error("โหลดข้อมูล Raw ล้มเหลว"); }
+            } catch (e) { console.error("โหลดข้อมูลล้มเหลว:", e); }
         }
 
-        // กดปุ่มเพื่อให้ดึงจาก API เว็บหลักใหม่
         async function adminSyncApiNow() {
             const btn = document.getElementById("syncApiBtn");
             btn.innerHTML = `<span class="loader border-white"></span> กำลังดึงข้อมูล...`;
@@ -618,12 +628,13 @@
                 const data = await gasRequest({ action: "adminSyncAPI" });
                 alert(data.message);
                 if(data.status === "success") loadRawServices();
-            } catch(e) { alert("เกิดข้อผิดพลาดในการซิงค์ข้อมูล"); }
+            } catch(e) { 
+                alert("การดึงข้อมูลผิดพลาด:\n" + e.message); 
+            }
             btn.innerHTML = "เริ่มซิงค์ข้อมูลใหม่";
             btn.disabled = false;
         }
 
-        // เติมข้อมูลอัตโนมัติลงฟอร์มเมื่อแอดมินเลือกรายการ
         function autoFillAdminForm() {
             const id = document.getElementById("adminRawSelect").value;
             const item = rawServices.find(s => s.serviceId == id);
@@ -635,11 +646,9 @@
                 document.getElementById("adminMin").value = item.min;
                 document.getElementById("adminMax").value = item.max;
                 
-                // คำนวณราคาขายอัตโนมัติ (กำไร 50%)
                 const sellPrice = (parseFloat(item.rate) * 1.5).toFixed(4);
                 document.getElementById("adminSellRate").value = sellPrice;
                 
-                // คาดเดา Platform
                 let pName = "Other";
                 const n = (item.category + " " + item.name).toLowerCase();
                 if (n.includes("facebook") || n.includes("fb")) pName = "Facebook";
@@ -652,7 +661,6 @@
             }
         }
 
-        // บันทึก/อัปเดต สินค้าลงชีต Services
         async function adminSaveService() {
             const btn = document.getElementById("adminSaveBtn");
             const data = {
@@ -675,16 +683,13 @@
             try {
                 const res = await gasRequest({ action: "addService", data: data });
                 alert(res.message);
-                if(res.status === "success") {
-                    await fetchServices(); // โหลดข้อมูลใหม่เข้าสู่ allServices
-                }
-            } catch(e) { alert("บันทึกข้อมูลล้มเหลว"); }
+                if(res.status === "success") await fetchServices(); 
+            } catch(e) { alert("บันทึกข้อมูลล้มเหลว: " + e.message); }
             
             btn.innerHTML = "บันทึกเพื่อเปิดขาย";
             btn.disabled = false;
         }
 
-        // แสดงรายการที่เปิดขายอยู่
         function renderAdminActiveServices() {
             const tbody = document.getElementById("adminActiveList");
             tbody.innerHTML = "";
@@ -707,17 +712,16 @@
             });
         }
 
-        // ลบสินค้า
         async function adminDeleteService(id) {
             if(!confirm("ต้องการลบบริการรหัส " + id + " ออกจากหน้าร้านหรือไม่?")) return;
             try {
                 const res = await gasRequest({ action: "deleteService", data: { serviceId: id } });
                 if(res.status === "success") {
-                    await fetchServices(); // โหลดตารางใหม่
+                    await fetchServices(); 
                 } else {
                     alert(res.message);
                 }
-            } catch(e) { alert("การลบข้อมูลล้มเหลว"); }
+            } catch(e) { alert("การลบข้อมูลล้มเหลว: " + e.message); }
         }
     </script>
 </body>
