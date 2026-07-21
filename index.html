@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <!-- PWA Settings -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="white">
@@ -17,117 +16,165 @@
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; color: #111827; }
         .hidden { display: none !important; }
-        .banner { background-image: linear-gradient(to right, #e5e7eb, #ffffff); }
+        .banner-gradient { background-image: linear-gradient(135deg, #f3f4f6 0%, #ffffff 100%); }
+        .platform-card.active { border-color: #111827; background-color: #f3f4f6; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #111827; box-shadow: 0 0 0 1px #111827; }
+        .loader { border: 2px solid #f3f3f3; border-top: 2px solid #111827; border-radius: 50%; width: 16px; height: 16px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; margin-right: 8px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body class="pb-20">
 
-    <!-- Navbar -->
     <nav class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <img src="https://s.imgz.io/2026/07/21/IMG_6481018b99c0e19bc4b2.jpeg" alt="Logo" class="w-10 h-10 rounded-full border border-gray-200">
-                <h1 class="text-xl font-bold tracking-tight">SNI Sindy</h1>
-            </div>
-            <button onclick="openAdmin()" class="text-xs text-gray-400 hover:text-gray-600">Admin</button>
+            <a href="#" onclick="location.reload()" class="flex items-center gap-3">
+                <img src="https://s.imgz.io/2026/07/21/IMG_6481018b99c0e19bc4b2.jpeg" alt="Logo" class="w-10 h-10 rounded-full border border-gray-200 object-cover">
+                <h1 class="text-xl font-bold tracking-tight text-gray-900">SNI Sindy</h1>
+            </a>
+            <button onclick="openAdmin()" class="text-xs font-semibold text-gray-500 hover:text-black transition-colors bg-gray-100 px-3 py-1.5 rounded-lg border border-gray-200">ระบบตั้งค่า</button>
         </div>
     </nav>
 
-    <!-- Banner -->
-    <div class="banner max-w-4xl mx-auto px-4 py-8 mb-6 text-center border-b border-gray-200">
-        <h2 class="text-2xl font-bold mb-2">บริการเพิ่มยอดโซเชียลมีเดียอันดับ 1</h2>
-        <p class="text-sm text-gray-600">รวดเร็ว ปลอดภัย ทำงานอัตโนมัติตลอด 24 ชั่วโมง</p>
+    <div class="banner-gradient max-w-4xl mx-auto px-6 py-10 mb-6 text-center border-b border-gray-200 shadow-sm rounded-b-xl">
+        <h2 class="text-3xl font-extrabold mb-3 text-gray-900 tracking-tight">เพิ่มยอดขาย โตไว ดั่งใจนึก</h2>
+        <p class="text-sm text-gray-600 max-w-md mx-auto">แพลตฟอร์ม SMM อันดับหนึ่ง รวดเร็ว ปลอดภัย ทำงานอัตโนมัติตลอด 24 ชั่วโมง</p>
     </div>
 
-    <!-- Dashboard -->
+    <!-- แผงควบคุมระบบรวมยอด -->
     <div class="max-w-4xl mx-auto px-4 mb-8 grid grid-cols-2 gap-4">
-        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm text-center">
-            <p class="text-xs text-gray-500 uppercase tracking-wide">ยอดขายรวม</p>
-            <p class="text-xl font-bold mt-1 text-black" id="totalSales">฿0.00</p>
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm text-center">
+            <p class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1">ยอดขายระบบรวม</p>
+            <p class="text-2xl font-black text-gray-900" id="totalSales">฿0.00</p>
         </div>
-        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm text-center">
-            <p class="text-xs text-gray-500 uppercase tracking-wide">อัปเดตล่าสุด</p>
-            <p class="text-sm font-semibold mt-1 text-gray-800" id="recentOrder">กำลังโหลด...</p>
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm text-center">
+            <p class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1">รายการล่าสุด</p>
+            <p class="text-sm font-semibold text-gray-700 truncate px-2" id="recentOrder">กำลังดึงข้อมูล...</p>
         </div>
     </div>
 
-    <!-- Main Form -->
+    <!-- ระบบสั่งซื้อ -->
     <div class="max-w-4xl mx-auto px-4">
-        <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm mb-8">
-            <h3 class="text-lg font-bold mb-4 border-b pb-2">สั่งซื้อบริการ</h3>
+        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm mb-8">
+            <h3 class="text-lg font-bold mb-6 border-b border-gray-100 pb-3 flex items-center">
+                <span class="bg-black text-white w-6 h-6 flex items-center justify-center rounded-full text-xs mr-2">1</span> 
+                เลือกบริการ
+            </h3>
             
-            <div class="space-y-4">
+            <div class="space-y-6">
                 <div>
-                    <label class="block text-sm font-medium mb-1">แพลตฟอร์ม</label>
-                    <select id="platformSelect" class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50 text-sm focus:ring-0 focus:border-gray-400" onchange="filterCategories()">
-                        <option value="">เลือกแพลตฟอร์ม</option>
-                    </select>
+                    <label class="block text-sm font-semibold mb-3 text-gray-800">แพลตฟอร์ม</label>
+                    <div id="platformGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                        <p class="text-sm text-gray-500 col-span-full">กำลังโหลดบริการ กรุณารอสักครู่...</p>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium mb-1">หมวดหมู่</label>
-                    <select id="categorySelect" class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50 text-sm focus:ring-0 focus:border-gray-400" onchange="filterServices()">
+                <div id="categoryContainer" class="hidden transition-all">
+                    <label class="block text-sm font-semibold mb-2 text-gray-800">หมวดหมู่บริการ (ไลค์, วิว, ผู้ติดตาม)</label>
+                    <select id="categorySelect" class="w-full p-3 border border-gray-300 rounded-xl bg-gray-50 text-sm transition-colors" onchange="filterServices()">
                         <option value="">เลือกหมวดหมู่</option>
                     </select>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium mb-1">บริการ</label>
-                    <select id="serviceSelect" class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50 text-sm focus:ring-0 focus:border-gray-400" onchange="updateServiceDetails()">
+                <div id="serviceContainer" class="hidden transition-all">
+                    <label class="block text-sm font-semibold mb-2 text-gray-800">บริการที่ต้องการ</label>
+                    <select id="serviceSelect" class="w-full p-3 border border-gray-300 rounded-xl bg-gray-50 text-sm transition-colors" onchange="updateServiceDetails()">
                         <option value="">เลือกบริการ</option>
                     </select>
                 </div>
 
-                <div id="serviceDetails" class="hidden bg-gray-50 p-4 rounded-lg border border-gray-200 text-sm">
-                    <p class="mb-1"><strong>ราคา / 1000:</strong> ฿<span id="detailPrice">0</span></p>
-                    <p class="mb-1"><strong>ขั้นต่ำ / สูงสุด:</strong> <span id="detailMinMax">0 / 0</span></p>
-                    <p><strong>เวลาเฉลี่ย:</strong> <span id="detailTime">-</span></p>
+                <div id="serviceDetails" class="hidden bg-gray-50 p-5 rounded-xl border border-gray-200 text-sm shadow-inner">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-xs text-gray-500 mb-1">ราคาต่อ 1,000</p>
+                            <p class="font-bold text-gray-900 text-lg">฿<span id="detailPrice">0.00</span></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 mb-1">ระยะเวลาเฉลี่ย</p>
+                            <p class="font-semibold text-gray-800"><span id="detailTime">-</span></p>
+                        </div>
+                        <div class="col-span-2">
+                            <p class="text-xs text-gray-500 mb-1">สั่งขั้นต่ำ / สูงสุด</p>
+                            <p class="font-semibold text-gray-800"><span id="detailMinMax">0 / 0</span></p>
+                        </div>
+                    </div>
                 </div>
+            </div>
 
-                <div>
-                    <label class="block text-sm font-medium mb-1">ลิงก์เป้าหมาย</label>
-                    <input type="url" id="targetLink" class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50 text-sm focus:ring-0 focus:border-gray-400" placeholder="https://...">
+            <div id="targetContainer" class="hidden mt-8">
+                <h3 class="text-lg font-bold mb-6 border-b border-gray-100 pb-3 flex items-center">
+                    <span class="bg-black text-white w-6 h-6 flex items-center justify-center rounded-full text-xs mr-2">2</span> 
+                    ระบุเป้าหมาย
+                </h3>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2 text-gray-800">ลิงก์เป้าหมาย (URL หรือ ชื่อผู้ใช้)</label>
+                        <input type="text" id="targetLink" class="w-full p-3 border border-gray-300 rounded-xl bg-gray-50 text-sm" placeholder="https://..." oninput="checkSubmitStatus()">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2 text-gray-800">จำนวนที่ต้องการ</label>
+                        <input type="number" id="orderQuantity" class="w-full p-3 border border-gray-300 rounded-xl bg-gray-50 text-sm font-bold text-lg" placeholder="0" oninput="calculatePrice()">
+                    </div>
+
+                    <div class="bg-gray-900 p-6 rounded-xl text-center shadow-md">
+                        <p class="text-sm text-gray-300 font-medium mb-1">ยอดชำระสุทธิ</p>
+                        <p class="text-4xl font-black text-white tracking-tight">฿<span id="totalPrice">0.00</span></p>
+                    </div>
                 </div>
+            </div>
 
-                <div>
-                    <label class="block text-sm font-medium mb-1">จำนวนที่ต้องการ</label>
-                    <input type="number" id="orderQuantity" class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50 text-sm focus:ring-0 focus:border-gray-400" oninput="calculatePrice()">
+            <div id="paymentContainer" class="hidden mt-8">
+                <h3 class="text-lg font-bold mb-6 border-b border-gray-100 pb-3 flex items-center">
+                    <span class="bg-black text-white w-6 h-6 flex items-center justify-center rounded-full text-xs mr-2">3</span> 
+                    ชำระเงิน
+                </h3>
+
+                <div class="space-y-4">
+                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer relative">
+                        <input type="file" id="slipUpload" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="readSlip(this)">
+                        <div id="uploadPlaceholder">
+                            <p class="text-sm font-semibold text-gray-700">อัปโหลดสลิปโอนเงิน (คลิกที่นี่)</p>
+                            <p class="text-xs text-gray-500 mt-1">ระบบจะสแกน QR Code ตรวจยอดอัตโนมัติ</p>
+                        </div>
+                        <img id="slipPreview" class="hidden max-h-48 mx-auto rounded-lg shadow-sm">
+                    </div>
+                    
+                    <div id="slipStatusBox" class="hidden p-4 rounded-xl border text-sm font-semibold text-center"></div>
+
+                    <button id="submitBtn" onclick="submitOrder()" class="w-full bg-black text-white font-bold py-4 rounded-xl mt-4 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed transition-all shadow-md active:scale-95" disabled>
+                        ยืนยันและส่งคำสั่งซื้อ
+                    </button>
                 </div>
-
-                <div class="text-right">
-                    <p class="text-sm text-gray-500">ยอดชำระทั้งหมด</p>
-                    <p class="text-3xl font-bold text-black">฿<span id="totalPrice">0.00</span></p>
-                </div>
-
-                <div class="pt-4 border-t border-gray-100">
-                    <label class="block text-sm font-medium mb-1">อัปโหลดสลิปโอนเงิน (สแกนตรวจยอดอัตโนมัติ)</label>
-                    <input type="file" id="slipUpload" accept="image/*" class="w-full p-2 border border-gray-200 rounded-lg text-sm" onchange="readSlip(this)">
-                    <p id="slipStatus" class="text-xs mt-2 font-semibold"></p>
-                </div>
-
-                <button id="submitBtn" onclick="submitOrder()" class="w-full bg-black text-white font-bold py-4 rounded-lg mt-4 disabled:bg-gray-300 transition-colors" disabled>
-                    ยืนยันคำสั่งซื้อ
-                </button>
             </div>
         </div>
 
-        <!-- Ticket System -->
-        <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-            <h3 class="text-lg font-bold mb-4 border-b pb-2">ติดต่อแอดมิน (Ticket)</h3>
-            <div class="space-y-3">
-                <input type="text" id="ticketTopic" placeholder="หัวข้อปัญหา" class="w-full p-3 border border-gray-200 rounded-lg text-sm bg-gray-50">
-                <textarea id="ticketMsg" placeholder="รายละเอียด" class="w-full p-3 border border-gray-200 rounded-lg text-sm bg-gray-50 h-24"></textarea>
-                <input type="text" id="ticketContact" placeholder="ช่องทางติดต่อกลับ (เช่น Line ID)" class="w-full p-3 border border-gray-200 rounded-lg text-sm bg-gray-50">
-                <button onclick="submitTicket()" class="w-full bg-gray-800 text-white font-bold py-3 rounded-lg text-sm">ส่งข้อความ</button>
+        <!-- ระบบแจ้งเรื่อง Ticket -->
+        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+            <h3 class="text-lg font-bold mb-5 border-b border-gray-100 pb-3">แจ้งปัญหาการใช้งาน (Ticket)</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-gray-600">หัวข้อปัญหา</label>
+                    <input type="text" id="ticketTopic" placeholder="ระบุหัวข้อสั้นๆ" class="w-full p-3 border border-gray-300 rounded-xl text-sm bg-gray-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-gray-600">รายละเอียด</label>
+                    <textarea id="ticketMsg" placeholder="อธิบายรายละเอียดปัญหา..." class="w-full p-3 border border-gray-300 rounded-xl text-sm bg-gray-50 h-28 resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-gray-600">ช่องทางติดต่อกลับ</label>
+                    <input type="text" id="ticketContact" placeholder="Line ID หรือ เบอร์โทรศัพท์" class="w-full p-3 border border-gray-300 rounded-xl text-sm bg-gray-50">
+                </div>
+                <button onclick="submitTicket()" id="ticketBtn" class="w-full bg-gray-800 text-white font-bold py-3 rounded-xl text-sm transition-colors hover:bg-black">ส่งข้อความแจ้งเรื่อง</button>
             </div>
         </div>
     </div>
 
-    <!-- Canvas for QR Reading (Hidden) -->
+    <!-- Canvas ประมวลผล -->
     <canvas id="canvas" class="hidden"></canvas>
 
     <script>
-        // เปลี่ยน URL นี้เป็น URL Web App ของคุณ
+        // ใส่ URL Web App ของ Google Apps Script ที่นี่
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzEplG2j4doUng19dD9ncOqk4lMlk40P9V310csP_MVxMv_UKUnQn0O4fUc_kyBHJJ6/exec"; 
         
         let allServices = [];
@@ -135,64 +182,104 @@
         let finalSlipBase64 = null;
         let finalSlipPayload = null;
         let isSlipValid = false;
+        let activePlatform = null;
 
         window.onload = () => {
             fetchDashboard();
             fetchServices();
         };
 
-        // --- Fetch Data ---
+        // ฟังก์ชันครอบสำหรับยิง API ไป GAS (ป้องกันการติด CORS)
+        async function gasRequest(payload) {
+            const res = await fetch(GAS_API_URL, { 
+                method: "POST", 
+                headers: { "Content-Type": "text/plain;charset=utf-8" }, // แก้ปัญหา CORS ใน Google
+                body: JSON.stringify(payload) 
+            });
+            return await res.json();
+        }
+
         async function fetchDashboard() {
             try {
-                const res = await fetch(GAS_API_URL, { method: "POST", body: JSON.stringify({ action: "getDashboard" }) });
-                const data = await res.json();
+                const data = await gasRequest({ action: "getDashboard" });
                 if(data.status === "success") {
                     document.getElementById("totalSales").innerText = "฿" + parseFloat(data.totalSales).toLocaleString('th-TH', {minimumFractionDigits: 2});
-                    if(data.recent.length > 0) {
+                    if(data.recent && data.recent.length > 0) {
                         document.getElementById("recentOrder").innerText = data.recent[0].service + " (฿" + data.recent[0].amount + ")";
                     } else {
-                        document.getElementById("recentOrder").innerText = "ยังไม่มีรายการ";
+                        document.getElementById("recentOrder").innerText = "ยังไม่มีประวัติการสั่งซื้อ";
                     }
                 }
-            } catch(e) { console.error("Dashboard error"); }
+            } catch(e) { 
+                document.getElementById("recentOrder").innerText = "โหลดข้อมูลล้มเหลว";
+                console.error(e); 
+            }
         }
 
         async function fetchServices() {
             try {
-                const res = await fetch(GAS_API_URL, { method: "POST", body: JSON.stringify({ action: "getServices" }) });
-                const data = await res.json();
-                if(data.status === "success") {
+                const data = await gasRequest({ action: "getServices" });
+                if(data.status === "success" && data.data.length > 0) {
                     allServices = data.data;
-                    populatePlatforms();
+                    renderPlatforms();
+                } else {
+                    document.getElementById("platformGrid").innerHTML = '<p class="text-sm text-red-500 font-semibold col-span-full">ไม่พบข้อมูลบริการ กรุณากดปุ่ม "ระบบตั้งค่า" มุมขวาบน เพื่อซิงค์ข้อมูลจากหลังบ้าน</p>';
                 }
-            } catch(e) { console.error("Service error"); }
+            } catch(e) { 
+                document.getElementById("platformGrid").innerHTML = '<p class="text-sm text-red-500 font-semibold col-span-full">เชื่อมต่อฐานข้อมูลล้มเหลว กรุณาตรวจสอบลิงก์ Web App</p>';
+            }
         }
 
-        // --- UI Logic ---
-        function populatePlatforms() {
+        function getPlatformIcon(name) {
+            const n = name.toLowerCase();
+            if (n.includes("facebook")) return `<div class="w-10 h-10 mx-auto bg-blue-600 text-white rounded flex items-center justify-center font-bold text-xl">f</div>`;
+            if (n.includes("instagram")) return `<div class="w-10 h-10 mx-auto bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white rounded flex items-center justify-center font-bold text-xl">ig</div>`;
+            if (n.includes("tiktok")) return `<div class="w-10 h-10 mx-auto bg-black text-white rounded flex items-center justify-center font-bold text-xl">t</div>`;
+            if (n.includes("youtube")) return `<div class="w-10 h-10 mx-auto bg-red-600 text-white rounded flex items-center justify-center font-bold text-xl">y</div>`;
+            if (n.includes("twitter") || n.includes("x")) return `<div class="w-10 h-10 mx-auto bg-black text-white rounded flex items-center justify-center font-bold text-xl">X</div>`;
+            if (n.includes("line")) return `<div class="w-10 h-10 mx-auto bg-green-500 text-white rounded flex items-center justify-center font-bold text-xl">L</div>`;
+            return `<div class="w-10 h-10 mx-auto bg-gray-700 text-white rounded flex items-center justify-center font-bold text-xl">#</div>`;
+        }
+
+        function renderPlatforms() {
             const platforms = [...new Set(allServices.map(s => s.platform))].filter(Boolean);
-            const select = document.getElementById("platformSelect");
-            select.innerHTML = '<option value="">เลือกแพลตฟอร์ม</option>';
-            platforms.forEach(p => select.innerHTML += `<option value="${p}">${p}</option>`);
+            const grid = document.getElementById("platformGrid");
+            grid.innerHTML = "";
+            platforms.forEach(p => {
+                const card = document.createElement("div");
+                card.className = "platform-card border border-gray-200 rounded-xl p-3 text-center cursor-pointer hover:shadow-md transition-all";
+                card.innerHTML = `${getPlatformIcon(p)} <p class="text-xs font-bold mt-2 text-gray-800 truncate">${p}</p>`;
+                card.onclick = () => selectPlatform(p, card);
+                grid.appendChild(card);
+            });
         }
 
-        function filterCategories() {
-            const platform = document.getElementById("platformSelect").value;
+        function selectPlatform(platform, element) {
+            document.querySelectorAll(".platform-card").forEach(c => c.classList.remove("active"));
+            element.classList.add("active");
+            activePlatform = platform;
+
             const categories = [...new Set(allServices.filter(s => s.platform === platform).map(s => s.category))];
             const select = document.getElementById("categorySelect");
             select.innerHTML = '<option value="">เลือกหมวดหมู่</option>';
             categories.forEach(c => select.innerHTML += `<option value="${c}">${c}</option>`);
-            document.getElementById("serviceSelect").innerHTML = '<option value="">เลือกบริการ</option>';
-            resetDetails();
+            
+            document.getElementById("categoryContainer").classList.remove("hidden");
+            document.getElementById("serviceContainer").classList.add("hidden");
+            resetServiceSelection();
         }
 
         function filterServices() {
             const category = document.getElementById("categorySelect").value;
-            const services = allServices.filter(s => s.category === category);
+            const services = allServices.filter(s => s.platform === activePlatform && s.category === category);
+            
             const select = document.getElementById("serviceSelect");
-            select.innerHTML = '<option value="">เลือกบริการ</option>';
+            select.innerHTML = '<option value="">เลือกบริการที่ต้องการ</option>';
             services.forEach(s => select.innerHTML += `<option value="${s.serviceId}">${s.name}</option>`);
-            resetDetails();
+            
+            if (category) document.getElementById("serviceContainer").classList.remove("hidden");
+            else document.getElementById("serviceContainer").classList.add("hidden");
+            resetServiceSelection();
         }
 
         function updateServiceDetails() {
@@ -201,19 +288,27 @@
             
             if(currentService) {
                 document.getElementById("serviceDetails").classList.remove("hidden");
+                document.getElementById("targetContainer").classList.remove("hidden");
+                document.getElementById("paymentContainer").classList.remove("hidden");
+                
                 document.getElementById("detailPrice").innerText = parseFloat(currentService.sellRate).toFixed(2);
                 document.getElementById("detailMinMax").innerText = `${currentService.min} / ${currentService.max}`;
-                document.getElementById("detailTime").innerText = currentService.averageTime || "ไม่ระบุ";
-                calculatePrice();
+                document.getElementById("detailTime").innerText = currentService.averageTime || "ระบุไม่ได้";
+                
+                document.getElementById("orderQuantity").value = "";
+                document.getElementById("totalPrice").innerText = "0.00";
+                resetSlip();
             } else {
-                resetDetails();
+                resetServiceSelection();
             }
         }
 
-        function resetDetails() {
+        function resetServiceSelection() {
             currentService = null;
             document.getElementById("serviceDetails").classList.add("hidden");
-            document.getElementById("totalPrice").innerText = "0.00";
+            document.getElementById("targetContainer").classList.add("hidden");
+            document.getElementById("paymentContainer").classList.add("hidden");
+            resetSlip();
             checkSubmitStatus();
         }
 
@@ -222,10 +317,24 @@
             const qty = parseInt(document.getElementById("orderQuantity").value) || 0;
             const price = (qty / 1000) * parseFloat(currentService.sellRate);
             document.getElementById("totalPrice").innerText = price.toFixed(2);
-            checkSlipAmount(price);
+            
+            if (finalSlipPayload) checkSlipLogic();
+            checkSubmitStatus();
         }
 
-        // --- QR Code & Slip Logic ---
+        function extractPromptPayAmount(payload) {
+            let index = 0;
+            while (index < payload.length) {
+                let id = payload.substring(index, index + 2);
+                let lengthStr = payload.substring(index + 2, index + 4);
+                let length = parseInt(lengthStr, 10);
+                let value = payload.substring(index + 4, index + 4 + length);
+                if (id === "54") return parseFloat(value);
+                index += 4 + length;
+            }
+            return null;
+        }
+
         function readSlip(input) {
             const file = input.files[0];
             if (!file) return;
@@ -233,6 +342,10 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 finalSlipBase64 = e.target.result.split(',')[1]; 
+                document.getElementById("uploadPlaceholder").classList.add("hidden");
+                const preview = document.getElementById("slipPreview");
+                preview.src = e.target.result;
+                preview.classList.remove("hidden");
                 
                 const img = new Image();
                 img.onload = function() {
@@ -245,17 +358,13 @@
                     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                     const code = jsQR(imageData.data, imageData.width, imageData.height);
                     
-                    const statusText = document.getElementById("slipStatus");
-                    
                     if (code) {
                         finalSlipPayload = code.data;
-                        statusText.innerText = "อ่าน QR สำเร็จ กำลังตรวจสอบยอด...";
-                        statusText.className = "text-xs mt-2 font-semibold text-blue-600";
-                        calculatePrice(); // Check against current calculated price
+                        checkSlipLogic();
                     } else {
+                        showSlipStatus("ไม่พบข้อมูล QR Code กรุณาใช้สลิปที่มีบาร์โค้ดสแกนจ่าย", "error");
                         isSlipValid = false;
-                        statusText.innerText = "ไม่พบ QR Code หรือสลิปไม่ชัดเจน";
-                        statusText.className = "text-xs mt-2 font-semibold text-red-600";
+                        finalSlipPayload = null;
                         checkSubmitStatus();
                     }
                 };
@@ -264,104 +373,140 @@
             reader.readAsDataURL(file);
         }
 
-        function checkSlipAmount(requiredPrice) {
-            if (!finalSlipPayload || requiredPrice <= 0) {
+        function checkSlipLogic() {
+            const requiredPrice = parseFloat(document.getElementById("totalPrice").innerText);
+            if (requiredPrice <= 0) {
+                showSlipStatus("ระบุจำนวนสินค้าก่อนอัปโหลดสลิป", "error");
                 isSlipValid = false;
-                checkSubmitStatus();
-                return;
+                return checkSubmitStatus();
             }
 
-            // ในระบบจริง Payload ของ PromptPay จะมีตัวเลขจำนวนเงินซ่อนอยู่ (Tag 54)
-            // โค้ดส่วนนี้เป็นการจำลองการดึงยอดเงิน หรือบังคับให้กดยืนยันหากแนบสลิปแล้วสำหรับระบบนี้
-            // เนื่องจากข้อจำกัดของการแกะ Payload PromptPay ที่ซับซ้อน เราจะยืนยันว่าสลิปมี QR Code ก่อน
+            const slipAmount = extractPromptPayAmount(finalSlipPayload);
+            if (slipAmount === null) {
+                showSlipStatus("ไม่พบยอดเงินใน QR Code", "error");
+                isSlipValid = false;
+            } else if (slipAmount !== requiredPrice) {
+                showSlipStatus(`ยอดเงินในสลิป (฿${slipAmount}) ไม่ตรงกับยอดชำระที่ต้องการ (฿${requiredPrice})`, "error");
+                isSlipValid = false;
+            } else {
+                showSlipStatus(`ตรวจสอบสำเร็จ: ยอดเงิน ฿${slipAmount} ตรงกับคำสั่งซื้อ`, "success");
+                isSlipValid = true;
+            }
+            checkSubmitStatus();
+        }
+
+        function showSlipStatus(message, type) {
+            const box = document.getElementById("slipStatusBox");
+            box.classList.remove("hidden", "bg-red-50", "border-red-200", "text-red-700", "bg-green-50", "border-green-200", "text-green-700");
             
-            isSlipValid = true; 
-            const statusText = document.getElementById("slipStatus");
-            statusText.innerText = "สลิปพร้อมใช้งาน ระบบจะตรวจสอบความถูกต้องอีกครั้งหลังบ้าน";
-            statusText.className = "text-xs mt-2 font-semibold text-green-600";
+            if (type === "error") box.classList.add("bg-red-50", "border-red-200", "text-red-700");
+            else box.classList.add("bg-green-50", "border-green-200", "text-green-700");
             
+            box.innerText = message;
+        }
+
+        function resetSlip() {
+            finalSlipBase64 = null;
+            finalSlipPayload = null;
+            isSlipValid = false;
+            document.getElementById("slipUpload").value = "";
+            document.getElementById("uploadPlaceholder").classList.remove("hidden");
+            document.getElementById("slipPreview").classList.add("hidden");
+            document.getElementById("slipStatusBox").classList.add("hidden");
             checkSubmitStatus();
         }
 
         function checkSubmitStatus() {
             const btn = document.getElementById("submitBtn");
             const qty = parseInt(document.getElementById("orderQuantity").value) || 0;
-            const link = document.getElementById("targetLink").value;
+            const link = document.getElementById("targetLink").value.trim();
             
-            if (currentService && qty >= currentService.min && qty <= currentService.max && link && isSlipValid) {
-                btn.disabled = false;
-            } else {
-                btn.disabled = true;
-            }
+            let isValid = true;
+            if (!currentService) isValid = false;
+            if (qty < parseInt(currentService?.min || 0) || qty > parseInt(currentService?.max || 9999999)) isValid = false;
+            if (!link) isValid = false;
+            if (!isSlipValid) isValid = false;
+
+            btn.disabled = !isValid;
         }
 
-        // --- Submit Logic ---
         async function submitOrder() {
             const btn = document.getElementById("submitBtn");
             btn.disabled = true;
-            btn.innerText = "กำลังดำเนินการ...";
-
-            const payload = {
-                action: "submitOrder",
-                data: {
-                    serviceId: currentService.serviceId,
-                    serviceName: currentService.name,
-                    link: document.getElementById("targetLink").value,
-                    quantity: document.getElementById("orderQuantity").value,
-                    totalPrice: document.getElementById("totalPrice").innerText,
-                    slipBase64: finalSlipBase64,
-                    slipPayload: finalSlipPayload
-                }
-            };
+            btn.innerHTML = `<span class="loader"></span> กำลังดำเนินการ...`;
 
             try {
-                const res = await fetch(GAS_API_URL, { method: "POST", body: JSON.stringify(payload) });
-                const data = await res.json();
+                const data = await gasRequest({
+                    action: "submitOrder",
+                    data: {
+                        serviceId: currentService.serviceId,
+                        serviceName: currentService.name,
+                        link: document.getElementById("targetLink").value.trim(),
+                        quantity: document.getElementById("orderQuantity").value,
+                        totalPrice: document.getElementById("totalPrice").innerText,
+                        slipBase64: finalSlipBase64,
+                        slipPayload: finalSlipPayload
+                    }
+                });
                 
                 if (data.status === "success") {
-                    alert("ส่งคำสั่งซื้อสำเร็จ! รอระบบดำเนินการ");
+                    alert("ทำรายการสำเร็จ! รหัสคำสั่งซื้อคือ: " + data.orderId);
                     location.reload();
                 } else {
-                    alert("ข้อผิดพลาด: " + data.message);
+                    alert("เกิดข้อผิดพลาด: " + data.message);
                     btn.disabled = false;
-                    btn.innerText = "ยืนยันคำสั่งซื้อ";
+                    btn.innerHTML = "ยืนยันและส่งคำสั่งซื้อ";
                 }
             } catch (e) {
-                alert("เกิดข้อผิดพลาดในการเชื่อมต่อเครือข่าย");
+                alert("ระบบเครือข่ายมีปัญหา กรุณาลองใหม่");
                 btn.disabled = false;
-                btn.innerText = "ยืนยันคำสั่งซื้อ";
+                btn.innerHTML = "ยืนยันและส่งคำสั่งซื้อ";
             }
         }
 
         async function submitTicket() {
-            const topic = document.getElementById("ticketTopic").value;
-            const msg = document.getElementById("ticketMsg").value;
-            const contact = document.getElementById("ticketContact").value;
+            const btn = document.getElementById("ticketBtn");
+            const topic = document.getElementById("ticketTopic").value.trim();
+            const msg = document.getElementById("ticketMsg").value.trim();
+            const contact = document.getElementById("ticketContact").value.trim();
             
-            if(!topic || !msg || !contact) return alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+            if(!topic || !msg || !contact) return alert("กรุณากรอกข้อมูลให้ครบทุกช่อง");
+            
+            btn.disabled = true;
+            btn.innerHTML = `<span class="loader"></span> กำลังส่ง...`;
             
             try {
-                await fetch(GAS_API_URL, { method: "POST", body: JSON.stringify({ action: "submitTicket", data: { topic, message: msg, contact } }) });
-                alert("ส่งข้อความถึงแอดมินเรียบร้อยแล้ว");
-                document.getElementById("ticketTopic").value = "";
-                document.getElementById("ticketMsg").value = "";
-                document.getElementById("ticketContact").value = "";
-            } catch (e) { alert("เกิดข้อผิดพลาด"); }
+                const data = await gasRequest({ action: "submitTicket", data: { topic, message: msg, contact } });
+                
+                if (data.status === "success") {
+                    alert(data.message);
+                    document.getElementById("ticketTopic").value = "";
+                    document.getElementById("ticketMsg").value = "";
+                    document.getElementById("ticketContact").value = "";
+                } else {
+                    alert("ข้อผิดพลาด: " + data.message);
+                }
+            } catch (e) { 
+                alert("ส่งข้อความล้มเหลว"); 
+            }
+            btn.disabled = false;
+            btn.innerHTML = "ส่งข้อความแจ้งเรื่อง";
         }
 
-        // --- Admin Logic ---
         async function openAdmin() {
-            const pwd = prompt("รหัสผ่านผู้ดูแลระบบ:");
+            const pwd = prompt("รหัสผ่านผู้ดูแลระบบ (เพื่อซิงค์ API ลงชีต):");
             if (pwd === "0000s") {
-                if(confirm("ต้องการดึงข้อมูล API ล่าสุดลง Sheet หรือไม่? (จะใช้เวลาสักครู่)")) {
+                if(confirm("เริ่มการซิงค์ข้อมูลบริการจากระบบหลักลงชีตหรือไม่?")) {
                     try {
-                        const res = await fetch(GAS_API_URL, { method: "POST", body: JSON.stringify({ action: "adminSyncAPI" }) });
-                        const data = await res.json();
+                        const data = await gasRequest({ action: "adminSyncAPI" });
                         alert(data.message);
-                    } catch (e) { alert("เกิดข้อผิดพลาดในการซิงค์ข้อมูล"); }
+                        if (data.status === "success") location.reload();
+                    } catch (e) { 
+                        alert("ดึงข้อมูลล้มเหลว"); 
+                    }
                 }
             } else if (pwd !== null) {
-                alert("รหัสผ่านไม่ถูกต้อง");
+                alert("รหัสผ่านผิด");
             }
         }
     </script>
