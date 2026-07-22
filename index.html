@@ -21,6 +21,9 @@
         input:focus, select:focus, textarea:focus { outline: none; border-color: #111827; box-shadow: 0 0 0 1px #111827; }
         .loader { border: 2px solid #f3f3f3; border-top: 2px solid #111827; border-radius: 50%; width: 16px; height: 16px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; margin-right: 8px; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        /* Scrollbar ซ่อนสำหรับแชท */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="pb-24">
@@ -37,7 +40,7 @@
     </nav>
 
     <!-- ============================================== -->
-    <!-- หน้าบ้านของผู้ใช้งานทั่วไป (Main Store) -->
+    <!-- MAIN STORE VIEW -->
     <!-- ============================================== -->
     <div id="mainAppView">
         <div class="banner-gradient max-w-4xl mx-auto px-6 py-10 mb-6 text-center border-b border-gray-200 shadow-sm rounded-b-xl">
@@ -45,7 +48,6 @@
             <p class="text-sm text-gray-600 max-w-md mx-auto">แพลตฟอร์ม SMM อันดับหนึ่ง รวดเร็ว ปลอดภัย ทำงานอัตโนมัติตลอด 24 ชั่วโมง</p>
         </div>
 
-        <!-- แผงควบคุมข้อมูล -->
         <div class="max-w-4xl mx-auto px-4 mb-8 grid grid-cols-2 gap-4">
             <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm text-center">
                 <p class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1">ยอดขายระบบรวม</p>
@@ -57,36 +59,31 @@
             </div>
         </div>
 
-        <!-- ระบบสั่งซื้อ -->
         <div class="max-w-4xl mx-auto px-4">
             <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm mb-8">
                 <h3 class="text-lg font-bold mb-6 border-b border-gray-100 pb-3 flex items-center">
                     <span class="bg-black text-white w-6 h-6 flex items-center justify-center rounded-full text-xs mr-2">1</span> 
                     เลือกบริการ
                 </h3>
-                
                 <div class="space-y-6">
                     <div>
                         <label class="block text-sm font-semibold mb-3 text-gray-800">แพลตฟอร์ม</label>
                         <div id="platformGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-                            <p class="text-sm text-gray-500 col-span-full">กำลังโหลดบริการ กรุณารอสักครู่...</p>
+                            <p class="text-sm text-gray-500 col-span-full">กำลังโหลดบริการ...</p>
                         </div>
                     </div>
-
                     <div id="categoryContainer" class="hidden transition-all">
-                        <label class="block text-sm font-semibold mb-2 text-gray-800">หมวดหมู่บริการ</label>
+                        <label class="block text-sm font-semibold mb-2 text-gray-800">หมวดหมู่บริการ (ไลค์, วิว, ผู้ติดตาม)</label>
                         <select id="categorySelect" class="w-full p-3 border border-gray-300 rounded-xl bg-gray-50 text-sm transition-colors" onchange="filterServices()">
                             <option value="">เลือกหมวดหมู่</option>
                         </select>
                     </div>
-
                     <div id="serviceContainer" class="hidden transition-all">
                         <label class="block text-sm font-semibold mb-2 text-gray-800">บริการที่ต้องการ</label>
                         <select id="serviceSelect" class="w-full p-3 border border-gray-300 rounded-xl bg-gray-50 text-sm transition-colors" onchange="updateServiceDetails()">
                             <option value="">เลือกบริการ</option>
                         </select>
                     </div>
-
                     <div id="serviceDetails" class="hidden bg-gray-50 p-5 rounded-xl border border-gray-200 text-sm shadow-inner">
                         <div class="grid grid-cols-2 gap-4">
                             <div>
@@ -110,7 +107,6 @@
                         <span class="bg-black text-white w-6 h-6 flex items-center justify-center rounded-full text-xs mr-2">2</span> 
                         ระบุเป้าหมาย
                     </h3>
-                    
                     <div class="space-y-5">
                         <div>
                             <label class="block text-sm font-semibold mb-2 text-gray-800">ลิงก์เป้าหมาย (URL หรือ ชื่อผู้ใช้)</label>
@@ -132,19 +128,16 @@
                         <span class="bg-black text-white w-6 h-6 flex items-center justify-center rounded-full text-xs mr-2">3</span> 
                         ชำระเงิน
                     </h3>
-
                     <div class="space-y-4">
                         <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer relative">
                             <input type="file" id="slipUpload" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="readSlip(this)">
                             <div id="uploadPlaceholder">
-                                <p class="text-sm font-semibold text-gray-700">อัปโหลดสลิปโอนเงิน (คลิกที่นี่)</p>
-                                <p class="text-xs text-gray-500 mt-1">ระบบจะสแกน QR Code ตรวจยอดอัตโนมัติ</p>
+                                <p class="text-sm font-semibold text-gray-700">อัปโหลดสลิปโอนเงิน</p>
+                                <p class="text-xs text-gray-500 mt-1">ระบบจะสแกน QR Code อัตโนมัติ</p>
                             </div>
                             <img id="slipPreview" class="hidden max-h-48 mx-auto rounded-lg shadow-sm">
                         </div>
-                        
                         <div id="slipStatusBox" class="hidden p-4 rounded-xl border text-sm font-semibold text-center"></div>
-
                         <button id="submitBtn" onclick="submitOrder()" class="w-full bg-black text-white font-bold py-4 rounded-xl mt-4 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed transition-all shadow-md active:scale-95" disabled>
                             ยืนยันและส่งคำสั่งซื้อ
                         </button>
@@ -154,133 +147,183 @@
         </div>
     </div>
 
-    <!-- ปุ่มลอย (Floating Button) สำหรับ Ticket -->
-    <button onclick="toggleTicketModal()" id="ticketFab" class="fixed bottom-6 right-6 bg-black text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-800 transition-transform hover:scale-105 z-40">
+    <!-- ============================================== -->
+    <!-- ระบบ TICKET CHAT (ปุ่มลอย + Modal) -->
+    <!-- ============================================== -->
+    <button onclick="openTicketModal()" id="ticketFab" class="fixed bottom-6 right-6 bg-black text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center hover:bg-gray-800 transition-transform hover:scale-105 z-40">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
         </svg>
     </button>
 
-    <!-- Modal ระบบแจ้งปัญหา (Ticket) -->
     <div id="ticketModal" class="fixed inset-0 z-50 hidden bg-black bg-opacity-60 flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-2xl p-6 relative shadow-xl transform transition-all">
-            <button onclick="toggleTicketModal()" class="absolute top-4 right-4 text-gray-400 hover:text-black">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-            <h3 class="text-xl font-bold mb-5 border-b border-gray-100 pb-3">ติดต่อผู้ดูแลระบบ</h3>
-            <div class="space-y-4">
+        <div class="bg-white w-full max-w-md rounded-2xl relative shadow-xl transform transition-all flex flex-col h-[80vh] max-h-[600px]">
+            <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-t-2xl">
+                <h3 class="text-lg font-bold">ติดต่อผู้ดูแลระบบ</h3>
+                <button onclick="closeTicketModal()" class="text-gray-400 hover:text-black">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <!-- หน้าสร้าง Ticket -->
+            <div id="ticketCreateView" class="p-6 flex-1 overflow-y-auto space-y-4">
+                <p class="text-sm text-gray-500 mb-4">เปิดห้องสนทนาเพื่อสอบถามปัญหาหรือติดตามยอด</p>
                 <div>
                     <label class="block text-xs font-semibold mb-1 text-gray-600">หัวข้อปัญหา</label>
                     <input type="text" id="ticketTopic" placeholder="ระบุหัวข้อสั้นๆ" class="w-full p-3 border border-gray-300 rounded-xl text-sm bg-gray-50">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold mb-1 text-gray-600">รายละเอียด</label>
-                    <textarea id="ticketMsg" placeholder="อธิบายรายละเอียดปัญหา..." class="w-full p-3 border border-gray-300 rounded-xl text-sm bg-gray-50 h-28 resize-none"></textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold mb-1 text-gray-600">ช่องทางติดต่อกลับ</label>
+                    <label class="block text-xs font-semibold mb-1 text-gray-600">ช่องทางติดต่อสำรอง</label>
                     <input type="text" id="ticketContact" placeholder="Line ID หรือ เบอร์โทรศัพท์" class="w-full p-3 border border-gray-300 rounded-xl text-sm bg-gray-50">
                 </div>
-                <button onclick="submitTicket()" id="ticketBtn" class="w-full bg-black text-white font-bold py-3 rounded-xl text-sm transition-colors hover:bg-gray-800">ส่งข้อความ</button>
+                <button onclick="startNewTicket()" id="ticketStartBtn" class="w-full bg-black text-white font-bold py-3 rounded-xl text-sm transition-colors hover:bg-gray-800 mt-4">เริ่มการสนทนา</button>
+            </div>
+
+            <!-- หน้าต่างแชท -->
+            <div id="ticketChatView" class="hidden flex-1 flex flex-col h-full bg-gray-50">
+                <div id="chatHistory" class="flex-1 p-4 overflow-y-auto no-scrollbar space-y-3">
+                    <!-- ข้อความจะถูกเพิ่มที่นี่ -->
+                </div>
+                <div class="p-3 bg-white border-t border-gray-200">
+                    <div class="flex gap-2 mb-2">
+                        <input type="text" id="chatInput" placeholder="พิมพ์ข้อความ..." class="flex-1 p-2 border border-gray-300 rounded-lg text-sm focus:border-black">
+                        <button onclick="sendUserMessage()" id="chatSendBtn" class="bg-black text-white px-4 rounded-lg text-sm font-bold">ส่ง</button>
+                    </div>
+                    <button onclick="endUserTicket()" class="w-full text-xs text-red-500 font-semibold py-2 hover:bg-red-50 rounded-lg transition-colors border border-red-100">จบการสนทนา</button>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- ============================================== -->
-    <!-- ระบบจัดการหลังบ้าน (Admin Panel) -->
+    <!-- ADMIN PANEL -->
     <!-- ============================================== -->
-    <div id="adminAppView" class="hidden max-w-4xl mx-auto px-4 mb-8 mt-6">
+    <div id="adminAppView" class="hidden max-w-5xl mx-auto px-4 mb-8 mt-6">
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-black text-gray-900">แผงควบคุมระบบ (Admin)</h2>
             <button onclick="exitAdminMode()" class="bg-gray-200 text-black px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-300">กลับหน้าร้าน</button>
         </div>
 
-        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm mb-6">
-            <h3 class="text-lg font-bold mb-2">1. ดึงบริการทั้งหมดจาก API</h3>
-            <p class="text-sm text-gray-500 mb-4">ดึงบริการอัปเดตล่าสุดจาก API ต้นทาง มาพักไว้ในระบบ เพื่อเตรียมนำไปตั้งราคา</p>
-            <button onclick="adminSyncApiNow()" id="syncApiBtn" class="bg-black text-white px-5 py-2.5 rounded-lg text-sm font-bold w-full sm:w-auto">เริ่มซิงค์ข้อมูลลงชีต</button>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm mb-6">
-            <h3 class="text-lg font-bold mb-4 border-b pb-2">2. เพิ่มหรือแก้ไขบริการหน้าร้าน</h3>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm font-semibold mb-2">เลือกบริการตั้งต้น (จากรายการที่ซิงค์มา)</label>
-                    <select id="adminRawSelect" class="w-full p-3 border border-gray-300 rounded-xl bg-gray-50 text-sm" onchange="autoFillAdminForm()">
-                        <option value="">-- กรุณาเลือกรายการ --</option>
-                    </select>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- คอลัมน์ซ้าย: จัดการร้านค้า -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- 1. ซิงค์ข้อมูล -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                    <h3 class="text-lg font-bold mb-2">1. ดึงบริการทั้งหมดจากเว็บหลัก</h3>
+                    <p class="text-sm text-gray-500 mb-4">คลิกเพื่ออัปเดตฐานข้อมูล (API_Raw) ให้เป็นปัจจุบัน</p>
+                    <button onclick="adminSyncApiNow()" id="syncApiBtn" class="bg-black text-white px-5 py-2.5 rounded-lg text-sm font-bold">เริ่มซิงค์ข้อมูลลงชีต</button>
                 </div>
-                
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold mb-1 text-gray-500">รหัสบริการ (ID)</label>
-                        <input type="text" id="adminServiceId" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-gray-100" readonly>
+
+                <!-- 2. ค้นหาและตั้งราคา -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                    <h3 class="text-lg font-bold mb-4 border-b pb-2">2. ค้นหาและตั้งราคาขาย</h3>
+                    <div class="space-y-4">
+                        <div class="relative">
+                            <label class="block text-sm font-semibold mb-2">ค้นหาจาก ID หรือ ชื่อบริการ</label>
+                            <input type="text" id="adminSearchInput" oninput="searchRawServices()" placeholder="พิมพ์ ID หรือ คำค้นหา..." class="w-full p-3 border border-gray-300 rounded-xl text-sm bg-white focus:border-black shadow-sm">
+                            <!-- Dropdown ผลลัพธ์ค้นหา -->
+                            <div id="adminSearchResults" class="absolute z-10 w-full bg-white border border-gray-200 rounded-xl mt-1 shadow-lg hidden max-h-60 overflow-y-auto"></div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-gray-500">ID บริการ</label>
+                                <input type="text" id="adminServiceId" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-gray-100" readonly>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-blue-600">ราคาขาย / 1000</label>
+                                <input type="number" step="0.01" id="adminSellRate" class="w-full p-2 border border-blue-400 rounded-lg text-sm font-bold bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">แพลตฟอร์ม</label>
+                                <input type="text" id="adminPlatform" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">หมวดหมู่</label>
+                                <input type="text" id="adminCategory" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold mb-1">ชื่อบริการ</label>
+                                <input type="text" id="adminName" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-gray-500">ต้นทุน (API Rate)</label>
+                                <input type="text" id="adminOriginalRate" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-gray-100" readonly>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">เวลาเฉลี่ย</label>
+                                <input type="text" id="adminTime" class="w-full p-2 border border-gray-300 rounded-lg text-sm" value="1-24 ชั่วโมง">
+                            </div>
+                            <div class="sm:col-span-2 flex gap-2">
+                                <div class="w-1/2">
+                                    <label class="block text-xs font-semibold mb-1">ขั้นต่ำ</label>
+                                    <input type="text" id="adminMin" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                                </div>
+                                <div class="w-1/2">
+                                    <label class="block text-xs font-semibold mb-1">สูงสุด</label>
+                                    <input type="text" id="adminMax" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="adminSaveService()" id="adminSaveBtn" class="bg-gray-900 text-white px-5 py-3 rounded-xl text-sm font-bold w-full mt-2 hover:bg-black transition-colors">บันทึกเพื่อเปิดขาย</button>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold mb-1">แพลตฟอร์ม (Platform)</label>
-                        <input type="text" id="adminPlatform" class="w-full p-2 border border-gray-300 rounded-lg text-sm" placeholder="เช่น Facebook, Instagram">
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
+                    <h3 class="text-lg font-bold mb-4 border-b pb-2">3. บริการที่เปิดขายอยู่</h3>
+                    <div class="overflow-x-auto max-h-96">
+                        <table class="w-full text-left text-sm text-gray-600">
+                            <thead class="text-xs uppercase bg-gray-50 border-b sticky top-0">
+                                <tr>
+                                    <th class="px-3 py-3">ID</th>
+                                    <th class="px-3 py-3">บริการ</th>
+                                    <th class="px-3 py-3">ราคาขาย</th>
+                                    <th class="px-3 py-3 text-center">ลบ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminActiveList">
+                                <tr><td colspan="4" class="text-center py-4">กำลังโหลด...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold mb-1">หมวดหมู่ (Category)</label>
-                        <input type="text" id="adminCategory" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+                </div>
+            </div>
+
+            <!-- คอลัมน์ขวา: จัดการ Ticket (แชท) -->
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col h-[800px]">
+                    <h3 class="text-lg font-bold mb-4 border-b pb-2 flex justify-between items-center">
+                        จัดการแชทลูกค้า
+                        <button onclick="loadAdminTickets()" class="text-xs bg-gray-100 px-2 py-1 rounded">รีเฟรช</button>
+                    </h3>
+                    
+                    <!-- รายการห้องแชทที่เปิดอยู่ -->
+                    <div id="adminTicketList" class="space-y-2 mb-4 overflow-y-auto max-h-40 border-b border-gray-100 pb-4">
+                        <p class="text-sm text-gray-400 text-center">ไม่มีแชทที่รอดำเนินการ</p>
                     </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-semibold mb-1">ชื่อบริการ (Name)</label>
-                        <input type="text" id="adminName" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold mb-1 text-gray-500">ต้นทุน (Original Rate)</label>
-                        <input type="text" id="adminOriginalRate" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-gray-100" readonly>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold mb-1 text-blue-600">ตั้งราคาขาย (Sell Rate)</label>
-                        <input type="number" step="0.01" id="adminSellRate" class="w-full p-2 border border-blue-400 rounded-lg text-sm font-bold">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold mb-1">สั่งขั้นต่ำ / สูงสุด (Min/Max)</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="adminMin" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
-                            <input type="text" id="adminMax" class="w-full p-2 border border-gray-300 rounded-lg text-sm">
+
+                    <!-- หน้าต่างแชทฝั่งแอดมิน -->
+                    <div id="adminChatContainer" class="hidden flex-1 flex flex-col bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+                        <div class="bg-gray-100 p-3 border-b border-gray-200 flex justify-between items-center">
+                            <p class="text-sm font-bold" id="adminChatTitle">Ticket ID</p>
+                            <button onclick="adminCloseTicket()" class="text-xs text-red-500 font-bold px-2 py-1 border border-red-200 rounded hover:bg-red-50">จบสนทนา</button>
+                        </div>
+                        <div id="adminChatHistory" class="flex-1 p-4 overflow-y-auto space-y-3 no-scrollbar"></div>
+                        <div class="p-3 bg-white border-t border-gray-200 flex gap-2">
+                            <input type="text" id="adminChatInput" placeholder="ตอบลูกค้า..." class="flex-1 p-2 border border-gray-300 rounded-lg text-sm">
+                            <button onclick="adminSendMsg()" id="adminSendBtn" class="bg-black text-white px-4 rounded-lg text-sm font-bold">ส่ง</button>
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold mb-1">เวลาเฉลี่ย (Average Time)</label>
-                        <input type="text" id="adminTime" class="w-full p-2 border border-gray-300 rounded-lg text-sm" value="1-24 ชั่วโมง">
-                    </div>
                 </div>
-                <button onclick="adminSaveService()" id="adminSaveBtn" class="bg-gray-900 text-white px-5 py-3 rounded-xl text-sm font-bold w-full mt-2">บันทึกเพื่อเปิดขาย</button>
-            </div>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-            <h3 class="text-lg font-bold mb-4 border-b pb-2">3. บริการที่เปิดขายอยู่หน้าร้าน</h3>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-gray-600">
-                    <thead class="text-xs uppercase bg-gray-50 border-b">
-                        <tr>
-                            <th class="px-3 py-3">ID</th>
-                            <th class="px-3 py-3">บริการ</th>
-                            <th class="px-3 py-3">แพลตฟอร์ม</th>
-                            <th class="px-3 py-3">ราคาขาย</th>
-                            <th class="px-3 py-3 text-center">จัดการ</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminActiveList">
-                        <tr><td colspan="5" class="text-center py-4">กำลังโหลดข้อมูล...</td></tr>
-                    </tbody>
-                </table>
             </div>
         </div>
     </div>
 
-    <!-- Canvas ประมวลผล -->
     <canvas id="canvas" class="hidden"></canvas>
 
     <script>
         // =====================================
-        // นำ URL Web App มาใส่ในบรรทัดด้านล่าง
+        // ใส่ URL Web App ของคุณที่นี่
         // =====================================
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyjX2q2KXQZt6TbRjEyWJ0OCxHvByN2BzAMU1MNdjDg9eug0LvDvasZE3Ja6Zz9K0zb/exec"; 
         
@@ -292,12 +335,17 @@
         let isSlipValid = false;
         let activePlatform = null;
 
+        // Chat State
+        let currentTicketId = localStorage.getItem('sni_ticket_id') || null;
+        let chatPollingInterval = null;
+        let adminActiveTicketId = null;
+        let adminChatPolling = null;
+
         window.onload = () => {
             fetchDashboard();
             fetchServices();
         };
 
-        // ระบบติดต่อ GAS 
         async function gasRequest(payload) {
             try {
                 const res = await fetch(GAS_API_URL, { 
@@ -306,19 +354,15 @@
                     body: JSON.stringify(payload),
                     redirect: "follow" 
                 });
-                const textResponse = await res.text();
-                try {
-                    return JSON.parse(textResponse);
-                } catch (jsonError) {
-                    throw new Error("ข้อผิดพลาดจาก Server: " + textResponse.substring(0, 100));
-                }
-            } catch (networkError) {
-                throw new Error(networkError.message);
+                const text = await res.text();
+                return JSON.parse(text);
+            } catch (e) {
+                throw new Error("ข้อผิดพลาดเครือข่าย/เซิร์ฟเวอร์");
             }
         }
 
         // ==============================================
-        // MAIN APPLICATION LOGIC
+        // MAIN STORE LOGIC
         // ==============================================
         async function fetchDashboard() {
             try {
@@ -327,13 +371,9 @@
                     document.getElementById("totalSales").innerText = "฿" + parseFloat(data.totalSales).toLocaleString('th-TH', {minimumFractionDigits: 2});
                     if(data.recent && data.recent.length > 0) {
                         document.getElementById("recentOrder").innerText = data.recent[0].service + " (฿" + data.recent[0].amount + ")";
-                    } else {
-                        document.getElementById("recentOrder").innerText = "ยังไม่มีประวัติการสั่งซื้อ";
-                    }
+                    } else { document.getElementById("recentOrder").innerText = "ยังไม่มีประวัติการสั่งซื้อ"; }
                 }
-            } catch(e) { 
-                document.getElementById("recentOrder").innerText = "โหลดข้อมูลล้มเหลว";
-            }
+            } catch(e) {}
         }
 
         async function fetchServices() {
@@ -348,17 +388,15 @@
                     allServices = [];
                     renderAdminActiveServices();
                 }
-            } catch(e) { 
-                document.getElementById("platformGrid").innerHTML = '<p class="text-sm text-red-500 font-semibold col-span-full">เชื่อมต่อฐานข้อมูลล้มเหลว<br>' + e.message + '</p>';
-            }
+            } catch(e) {}
         }
 
         function getPlatformIcon(name) {
             const n = name.toLowerCase();
-            if (n.includes("facebook")) return `<div class="w-10 h-10 mx-auto bg-blue-600 text-white rounded flex items-center justify-center font-bold text-xl">f</div>`;
-            if (n.includes("instagram")) return `<div class="w-10 h-10 mx-auto bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white rounded flex items-center justify-center font-bold text-xl">ig</div>`;
+            if (n.includes("facebook") || n.includes("fb")) return `<div class="w-10 h-10 mx-auto bg-blue-600 text-white rounded flex items-center justify-center font-bold text-xl">f</div>`;
+            if (n.includes("instagram") || n.includes("ig")) return `<div class="w-10 h-10 mx-auto bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white rounded flex items-center justify-center font-bold text-xl">ig</div>`;
             if (n.includes("tiktok")) return `<div class="w-10 h-10 mx-auto bg-black text-white rounded flex items-center justify-center font-bold text-xl">t</div>`;
-            if (n.includes("youtube")) return `<div class="w-10 h-10 mx-auto bg-red-600 text-white rounded flex items-center justify-center font-bold text-xl">y</div>`;
+            if (n.includes("youtube") || n.includes("yt")) return `<div class="w-10 h-10 mx-auto bg-red-600 text-white rounded flex items-center justify-center font-bold text-xl">y</div>`;
             if (n.includes("twitter") || n.includes("x")) return `<div class="w-10 h-10 mx-auto bg-black text-white rounded flex items-center justify-center font-bold text-xl">X</div>`;
             if (n.includes("line")) return `<div class="w-10 h-10 mx-auto bg-green-500 text-white rounded flex items-center justify-center font-bold text-xl">L</div>`;
             return `<div class="w-10 h-10 mx-auto bg-gray-700 text-white rounded flex items-center justify-center font-bold text-xl">#</div>`;
@@ -367,8 +405,6 @@
         function renderPlatforms() {
             const platforms = [...new Set(allServices.map(s => s.platform))].filter(Boolean);
             const grid = document.getElementById("platformGrid");
-            
-            // แก้ไขปัญหาหน้าเว็บค้างด้วยการรวม String
             let htmlOptions = '';
             platforms.forEach(p => {
                 const safeP = p.replace(/'/g, "\\'");
@@ -419,11 +455,9 @@
                 document.getElementById("serviceDetails").classList.remove("hidden");
                 document.getElementById("targetContainer").classList.remove("hidden");
                 document.getElementById("paymentContainer").classList.remove("hidden");
-                
                 document.getElementById("detailPrice").innerText = parseFloat(currentService.sellRate).toFixed(2);
                 document.getElementById("detailMinMax").innerText = `${currentService.min} / ${currentService.max}`;
                 document.getElementById("detailTime").innerText = currentService.averageTime || "ระบุไม่ได้";
-                
                 document.getElementById("orderQuantity").value = "";
                 document.getElementById("totalPrice").innerText = "0.00";
                 resetSlip();
@@ -437,8 +471,7 @@
             document.getElementById("serviceDetails").classList.add("hidden");
             document.getElementById("targetContainer").classList.add("hidden");
             document.getElementById("paymentContainer").classList.add("hidden");
-            resetSlip();
-            checkSubmitStatus();
+            resetSlip(); checkSubmitStatus();
         }
 
         function calculatePrice() {
@@ -478,10 +511,8 @@
                 img.onload = function() {
                     const canvas = document.getElementById("canvas");
                     const ctx = canvas.getContext("2d");
-                    canvas.width = img.width;
-                    canvas.height = img.height;
+                    canvas.width = img.width; canvas.height = img.height;
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    
                     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                     const code = jsQR(imageData.data, imageData.width, imageData.height);
                     
@@ -490,9 +521,7 @@
                         checkSlipLogic();
                     } else {
                         showSlipStatus("ไม่พบข้อมูล QR Code", "error");
-                        isSlipValid = false;
-                        finalSlipPayload = null;
-                        checkSubmitStatus();
+                        isSlipValid = false; finalSlipPayload = null; checkSubmitStatus();
                     }
                 };
                 img.src = e.target.result;
@@ -504,8 +533,7 @@
             const requiredPrice = parseFloat(document.getElementById("totalPrice").innerText);
             if (requiredPrice <= 0) {
                 showSlipStatus("ระบุจำนวนสินค้าก่อนอัปโหลดสลิป", "error");
-                isSlipValid = false;
-                return checkSubmitStatus();
+                isSlipValid = false; return checkSubmitStatus();
             }
             const slipAmount = extractPromptPayAmount(finalSlipPayload);
             if (slipAmount === null) {
@@ -530,9 +558,7 @@
         }
 
         function resetSlip() {
-            finalSlipBase64 = null;
-            finalSlipPayload = null;
-            isSlipValid = false;
+            finalSlipBase64 = null; finalSlipPayload = null; isSlipValid = false;
             document.getElementById("slipUpload").value = "";
             document.getElementById("uploadPlaceholder").classList.remove("hidden");
             document.getElementById("slipPreview").classList.add("hidden");
@@ -572,55 +598,136 @@
                     location.reload();
                 } else {
                     alert("ข้อผิดพลาด: " + data.message);
-                    btn.disabled = false;
-                    btn.innerHTML = "ยืนยันและส่งคำสั่งซื้อ";
+                    btn.disabled = false; btn.innerHTML = "ยืนยันและส่งคำสั่งซื้อ";
                 }
             } catch (e) {
-                alert("คำสั่งซื้อล้มเหลว: " + e.message);
-                btn.disabled = false;
-                btn.innerHTML = "ยืนยันและส่งคำสั่งซื้อ";
+                alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+                btn.disabled = false; btn.innerHTML = "ยืนยันและส่งคำสั่งซื้อ";
             }
         }
 
         // ==============================================
-        // TICKET SYSTEM (Modal)
+        // TICKET SYSTEM (User Side)
         // ==============================================
-        function toggleTicketModal() {
-            const modal = document.getElementById("ticketModal");
-            if (modal.classList.contains("hidden")) {
-                modal.classList.remove("hidden");
+        function openTicketModal() {
+            document.getElementById("ticketModal").classList.remove("hidden");
+            checkTicketState();
+        }
+
+        function closeTicketModal() {
+            document.getElementById("ticketModal").classList.add("hidden");
+            if (chatPollingInterval) clearInterval(chatPollingInterval);
+        }
+
+        function checkTicketState() {
+            currentTicketId = localStorage.getItem('sni_ticket_id');
+            if (currentTicketId) {
+                document.getElementById("ticketCreateView").classList.add("hidden");
+                document.getElementById("ticketChatView").classList.remove("hidden");
+                loadUserChat();
+                if(chatPollingInterval) clearInterval(chatPollingInterval);
+                chatPollingInterval = setInterval(loadUserChat, 5000); // ดึงข้อมูลทุก 5 วิ
             } else {
-                modal.classList.add("hidden");
+                document.getElementById("ticketCreateView").classList.remove("hidden");
+                document.getElementById("ticketChatView").classList.add("hidden");
+                if(chatPollingInterval) clearInterval(chatPollingInterval);
             }
         }
 
-        async function submitTicket() {
-            const btn = document.getElementById("ticketBtn");
+        async function startNewTicket() {
             const topic = document.getElementById("ticketTopic").value.trim();
-            const msg = document.getElementById("ticketMsg").value.trim();
             const contact = document.getElementById("ticketContact").value.trim();
-            if(!topic || !msg || !contact) return alert("กรุณากรอกข้อมูลให้ครบทุกช่อง");
+            if(!topic || !contact) return alert("กรุณาระบุหัวข้อและช่องทางติดต่อ");
             
-            btn.disabled = true;
-            btn.innerHTML = `<span class="loader border-white"></span> กำลังส่ง...`;
+            const btn = document.getElementById("ticketStartBtn");
+            btn.disabled = true; btn.innerText = "กำลังสร้างห้องแชท...";
             try {
-                const data = await gasRequest({ action: "submitTicket", data: { topic, message: msg, contact } });
-                if (data.status === "success") {
-                    alert(data.message);
-                    document.getElementById("ticketTopic").value = "";
-                    document.getElementById("ticketMsg").value = "";
-                    document.getElementById("ticketContact").value = "";
-                    toggleTicketModal(); 
-                } else {
-                    alert("ข้อผิดพลาด: " + data.message);
+                const res = await gasRequest({ action: "createTicket", data: { topic, contact } });
+                if (res.status === "success") {
+                    localStorage.setItem('sni_ticket_id', res.ticketId);
+                    checkTicketState();
+                } else { alert("เกิดข้อผิดพลาด: " + res.message); }
+            } catch (e) {}
+            btn.disabled = false; btn.innerText = "เริ่มการสนทนา";
+        }
+
+        async function loadUserChat() {
+            if (!currentTicketId) return;
+            try {
+                const res = await gasRequest({ action: "getChatHistory", data: { ticketId: currentTicketId } });
+                if (res.status === "success") {
+                    if (res.ticketStatus === "closed") {
+                        alert("ห้องสนทนานี้ถูกปิดแล้ว");
+                        clearUserTicket();
+                        return;
+                    }
+                    renderChatMessages("chatHistory", res.messages, "user");
                 }
-            } catch (e) { alert("ส่งข้อความล้มเหลว: " + e.message); }
-            btn.disabled = false;
-            btn.innerHTML = "ส่งข้อความ";
+            } catch (e) {}
+        }
+
+        async function sendUserMessage() {
+            const input = document.getElementById("chatInput");
+            const text = input.value.trim();
+            if(!text || !currentTicketId) return;
+            
+            input.value = "";
+            renderTempMessage("chatHistory", text, "user");
+            
+            try {
+                await gasRequest({ action: "sendChatMessage", data: { ticketId: currentTicketId, sender: "user", message: text } });
+                loadUserChat();
+            } catch(e) { alert("ส่งข้อความไม่สำเร็จ"); }
+        }
+
+        async function endUserTicket() {
+            if(!confirm("ต้องการปิดห้องสนทนานี้หรือไม่?")) return;
+            try {
+                await gasRequest({ action: "closeTicket", data: { ticketId: currentTicketId } });
+                clearUserTicket();
+            } catch(e) {}
+        }
+
+        function clearUserTicket() {
+            localStorage.removeItem('sni_ticket_id');
+            currentTicketId = null;
+            checkTicketState();
+        }
+
+        function renderTempMessage(containerId, text, myRole) {
+            const container = document.getElementById(containerId);
+            container.innerHTML += `<div class="flex justify-end"><div class="bg-gray-200 text-gray-500 rounded-xl px-4 py-2 text-sm max-w-[80%]">${text} <span class="text-[10px] ml-2">...</span></div></div>`;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function renderChatMessages(containerId, messages, myRole) {
+            const container = document.getElementById(containerId);
+            let html = '';
+            if (messages.length === 0) {
+                html = `<p class="text-xs text-center text-gray-400 mt-4">เริ่มต้นการสนทนา พิมพ์ข้อความด้านล่าง</p>`;
+            } else {
+                messages.forEach(m => {
+                    const isMe = m.sender === myRole;
+                    const align = isMe ? "justify-end" : "justify-start";
+                    const bg = isMe ? "bg-black text-white" : "bg-white border border-gray-200 text-black";
+                    const label = isMe ? "" : `<p class="text-[10px] text-gray-500 mb-1 ml-1">${m.sender === "admin" ? "แอดมิน" : "ลูกค้า"}</p>`;
+                    html += `
+                        <div class="flex ${align}">
+                            <div class="max-w-[80%]">
+                                ${label}
+                                <div class="${bg} rounded-xl px-4 py-2 text-sm shadow-sm">
+                                    ${m.text}
+                                </div>
+                            </div>
+                        </div>`;
+                });
+            }
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
         }
 
         // ==============================================
-        // ADMIN PANEL LOGIC 
+        // ADMIN PANEL LOGIC (Search & Admin Chat)
         // ==============================================
         function enterAdminMode() {
             const pwd = prompt("รหัสผ่านผู้ดูแลระบบ:");
@@ -631,9 +738,10 @@
                 document.getElementById("adminAppView").classList.remove("hidden");
                 loadRawServices();
                 renderAdminActiveServices();
-            } else if (pwd !== null) {
-                alert("รหัสผ่านไม่ถูกต้อง");
-            }
+                loadAdminTickets();
+                if(adminChatPolling) clearInterval(adminChatPolling);
+                adminChatPolling = setInterval(loadAdminTickets, 10000); // รีเฟรชตั๋วแอดมินทุก 10 วิ
+            } else if (pwd !== null) { alert("รหัสผ่านไม่ถูกต้อง"); }
         }
 
         function exitAdminMode() {
@@ -641,46 +749,54 @@
             document.getElementById("adminNavBtn").classList.remove("hidden");
             document.getElementById("ticketFab").classList.remove("hidden"); 
             document.getElementById("adminAppView").classList.add("hidden");
+            if(adminChatPolling) clearInterval(adminChatPolling);
             fetchServices();
         }
 
+        // --- ระบบค้นหาบริการของ Admin ---
         async function loadRawServices() {
             try {
                 const data = await gasRequest({ action: "getRawServices" });
-                if(data.status === "success") {
-                    rawServices = data.data;
-                    const select = document.getElementById("adminRawSelect");
-                    
-                    // ป้องกันบราวเซอร์ค้างจากการยัดข้อมูลมหาศาลด้วย innerHTML loop
-                    let htmlOptions = '<option value="">-- เลือกรายการเพื่อนำไปตั้งราคา --</option>';
-                    rawServices.forEach(s => {
-                        const safeName = s.name ? s.name.substring(0,70).replace(/</g, "&lt;").replace(/>/g, "&gt;") : "No Name";
-                        htmlOptions += `<option value="${s.serviceId}">[ID: ${s.serviceId}] ${safeName}...</option>`;
-                    });
-                    select.innerHTML = htmlOptions;
-                } else {
-                    alert("โหลดข้อมูลล้มเหลว: " + data.message);
-                }
-            } catch (e) { console.error("โหลดข้อมูลล้มเหลว:", e); }
+                if(data.status === "success") { rawServices = data.data; }
+            } catch (e) {}
         }
 
         async function adminSyncApiNow() {
             const btn = document.getElementById("syncApiBtn");
-            btn.innerHTML = `<span class="loader border-white"></span> กำลังดึงข้อมูล...`;
-            btn.disabled = true;
+            btn.innerHTML = `<span class="loader border-white"></span> กำลังดึงข้อมูล...`; btn.disabled = true;
             try {
                 const data = await gasRequest({ action: "adminSyncAPI" });
                 alert(data.message);
                 if(data.status === "success") loadRawServices();
-            } catch(e) { 
-                alert("การดึงข้อมูลผิดพลาด:\n" + e.message); 
-            }
-            btn.innerHTML = "เริ่มซิงค์ข้อมูลลงชีต";
-            btn.disabled = false;
+            } catch(e) { alert("เกิดข้อผิดพลาด"); }
+            btn.innerHTML = "เริ่มซิงค์ข้อมูลลงชีต"; btn.disabled = false;
         }
 
-        function autoFillAdminForm() {
-            const id = document.getElementById("adminRawSelect").value;
+        function searchRawServices() {
+            const query = document.getElementById("adminSearchInput").value.toLowerCase();
+            const resultBox = document.getElementById("adminSearchResults");
+            if (query.length < 2) { resultBox.classList.add("hidden"); return; }
+            
+            const filtered = rawServices.filter(s => s.serviceId.toString().includes(query) || (s.name && s.name.toLowerCase().includes(query))).slice(0, 15);
+            
+            if (filtered.length === 0) {
+                resultBox.innerHTML = '<p class="p-3 text-sm text-gray-500 text-center">ไม่พบรายการ</p>';
+            } else {
+                let html = '';
+                filtered.forEach(s => {
+                    const safeName = s.name ? s.name.replace(/</g, "&lt;").replace(/>/g, "&gt;") : "No Name";
+                    html += `<div onclick="selectSearchedService('${s.serviceId}')" class="p-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer text-sm">
+                                <span class="font-bold text-blue-600">[${s.serviceId}]</span> ${safeName}
+                             </div>`;
+                });
+                resultBox.innerHTML = html;
+            }
+            resultBox.classList.remove("hidden");
+        }
+
+        function selectSearchedService(id) {
+            document.getElementById("adminSearchResults").classList.add("hidden");
+            document.getElementById("adminSearchInput").value = "";
             const item = rawServices.find(s => s.serviceId == id);
             if(item) {
                 document.getElementById("adminServiceId").value = item.serviceId;
@@ -689,9 +805,7 @@
                 document.getElementById("adminOriginalRate").value = item.rate;
                 document.getElementById("adminMin").value = item.min;
                 document.getElementById("adminMax").value = item.max;
-                
-                const sellPrice = (parseFloat(item.rate) * 1.5).toFixed(4);
-                document.getElementById("adminSellRate").value = sellPrice;
+                document.getElementById("adminSellRate").value = (parseFloat(item.rate) * 1.5).toFixed(4);
                 
                 let pName = "Other";
                 const n = (item.category + " " + item.name).toLowerCase();
@@ -718,57 +832,120 @@
                 max: document.getElementById("adminMax").value,
                 averageTime: document.getElementById("adminTime").value
             };
-            
-            if(!data.serviceId || !data.sellRate) return alert("กรุณาเลือกบริการและใส่ราคาขาย");
-            
-            btn.innerHTML = `<span class="loader border-white"></span> กำลังบันทึก...`;
-            btn.disabled = true;
-            
+            if(!data.serviceId || !data.sellRate) return alert("กรุณาค้นหาบริการและใส่ราคาขาย");
+            btn.innerHTML = `<span class="loader border-white"></span> กำลังบันทึก...`; btn.disabled = true;
             try {
                 const res = await gasRequest({ action: "addService", data: data });
                 alert(res.message);
-                if(res.status === "success") await fetchServices(); 
-            } catch(e) { alert("บันทึกข้อมูลล้มเหลว: " + e.message); }
-            
-            btn.innerHTML = "บันทึกเพื่อเปิดขาย";
-            btn.disabled = false;
+                if(res.status === "success") {
+                    // Clear form
+                    document.getElementById("adminServiceId").value = "";
+                    document.getElementById("adminName").value = "";
+                    await fetchServices();
+                }
+            } catch(e) {}
+            btn.innerHTML = "บันทึกเพื่อเปิดขาย"; btn.disabled = false;
         }
 
         function renderAdminActiveServices() {
             const tbody = document.getElementById("adminActiveList");
-            if(allServices.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-gray-400">ยังไม่มีบริการที่ตั้งค่าไว้</td></tr>`;
-                return;
-            }
-            
-            // ป้องกันบราวเซอร์ค้างจากการยัดข้อมูลมหาศาลด้วย innerHTML loop
+            if(allServices.length === 0) { tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-gray-400">ยังไม่มีบริการ</td></tr>`; return; }
             let htmlTable = '';
             allServices.forEach(s => {
                 htmlTable += `
-                    <tr class="border-b hover:bg-gray-50 transition-colors">
-                        <td class="px-3 py-3 font-semibold">${s.serviceId}</td>
-                        <td class="px-3 py-3 text-xs truncate max-w-xs" title="${s.name}">${s.name}</td>
-                        <td class="px-3 py-3 text-xs">${s.platform}</td>
-                        <td class="px-3 py-3 text-sm font-bold text-blue-600">฿${parseFloat(s.sellRate).toFixed(2)}</td>
-                        <td class="px-3 py-3 text-center">
-                            <button onclick="adminDeleteService('${s.serviceId}')" class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded hover:bg-red-200">ลบ</button>
-                        </td>
-                    </tr>
-                `;
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="px-3 py-2 font-semibold">${s.serviceId}</td>
+                        <td class="px-3 py-2 text-xs truncate max-w-xs" title="${s.name}">${s.name}</td>
+                        <td class="px-3 py-2 text-sm font-bold text-blue-600">฿${parseFloat(s.sellRate).toFixed(2)}</td>
+                        <td class="px-3 py-2 text-center"><button onclick="adminDeleteService('${s.serviceId}')" class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded">ลบ</button></td>
+                    </tr>`;
             });
             tbody.innerHTML = htmlTable;
         }
 
         async function adminDeleteService(id) {
-            if(!confirm("ต้องการลบบริการรหัส " + id + " ออกจากหน้าร้านหรือไม่?")) return;
+            if(!confirm("ลบบริการ " + id + " หรือไม่?")) return;
             try {
                 const res = await gasRequest({ action: "deleteService", data: { serviceId: id } });
-                if(res.status === "success") {
-                    await fetchServices(); 
+                if(res.status === "success") await fetchServices(); 
+            } catch(e) {}
+        }
+
+        // --- ระบบ Chat ฝั่ง Admin ---
+        async function loadAdminTickets() {
+            try {
+                const res = await gasRequest({ action: "adminGetTickets" });
+                const list = document.getElementById("adminTicketList");
+                if (res.status === "success" && res.data.length > 0) {
+                    let html = '';
+                    res.data.forEach(t => {
+                        html += `
+                        <div onclick="openAdminChat('${t.ticketId}', '${t.topic}')" class="p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 flex justify-between items-center ${t.ticketId === adminActiveTicketId ? 'ring-2 ring-black' : ''}">
+                            <div>
+                                <p class="text-sm font-bold">${t.topic}</p>
+                                <p class="text-xs text-gray-500">ติดต่อ: ${t.contact}</p>
+                            </div>
+                            <span class="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded">ใหม่</span>
+                        </div>`;
+                    });
+                    list.innerHTML = html;
                 } else {
-                    alert(res.message);
+                    list.innerHTML = '<p class="text-sm text-gray-400 text-center py-2">ไม่มีแชทที่รอดำเนินการ</p>';
+                    document.getElementById("adminChatContainer").classList.add("hidden");
+                    adminActiveTicketId = null;
                 }
-            } catch(e) { alert("การลบข้อมูลล้มเหลว: " + e.message); }
+                
+                // ถ้ายืนอยู่ในห้องแชท ให้โหลดข้อความด้วย
+                if (adminActiveTicketId) loadAdminChatMessages();
+
+            } catch (e) {}
+        }
+
+        function openAdminChat(id, topic) {
+            adminActiveTicketId = id;
+            document.getElementById("adminChatTitle").innerText = topic + " (" + id + ")";
+            document.getElementById("adminChatContainer").classList.remove("hidden");
+            loadAdminTickets(); // รีเฟรชลิสต์เพื่อใส่กรอบสีดำ
+        }
+
+        async function loadAdminChatMessages() {
+            if (!adminActiveTicketId) return;
+            try {
+                const res = await gasRequest({ action: "getChatHistory", data: { ticketId: adminActiveTicketId } });
+                if (res.status === "success") {
+                    if(res.ticketStatus === "closed") {
+                        adminActiveTicketId = null;
+                        document.getElementById("adminChatContainer").classList.add("hidden");
+                        loadAdminTickets();
+                        return;
+                    }
+                    renderChatMessages("adminChatHistory", res.messages, "admin");
+                }
+            } catch(e) {}
+        }
+
+        async function adminSendMsg() {
+            const input = document.getElementById("adminChatInput");
+            const text = input.value.trim();
+            if(!text || !adminActiveTicketId) return;
+            
+            input.value = "";
+            renderTempMessage("adminChatHistory", text, "admin");
+            
+            try {
+                await gasRequest({ action: "sendChatMessage", data: { ticketId: adminActiveTicketId, sender: "admin", message: text } });
+                loadAdminChatMessages();
+            } catch(e) {}
+        }
+
+        async function adminCloseTicket() {
+            if(!confirm("ต้องการปิดห้องแชทนี้หรือไม่? ลูกค้าจะไม่สามารถส่งข้อความต่อได้")) return;
+            try {
+                await gasRequest({ action: "closeTicket", data: { ticketId: adminActiveTicketId } });
+                adminActiveTicketId = null;
+                document.getElementById("adminChatContainer").classList.add("hidden");
+                loadAdminTickets();
+            } catch(e) {}
         }
     </script>
 </body>
