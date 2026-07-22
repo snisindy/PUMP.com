@@ -10,8 +10,10 @@
     <link rel="apple-touch-icon" href="https://s.imgz.io/2026/07/21/IMG_6481018b99c0e19bc4b2.jpeg">
     <title>SNI Sindy - SMM Panel</title>
     
+    <!-- Libraries สำหรับ QR Code และตัวอ่านอักษร (OCR) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; color: #111827; }
@@ -19,9 +21,11 @@
         .banner-gradient { background-image: linear-gradient(135deg, #f3f4f6 0%, #ffffff 100%); }
         .platform-card.active { border-color: #111827; background-color: #f3f4f6; }
         input:focus, select:focus, textarea:focus { outline: none; border-color: #111827; box-shadow: 0 0 0 1px #111827; }
+        
         .loader { border: 2px solid #f3f3f3; border-top: 2px solid #111827; border-radius: 50%; width: 16px; height: 16px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; margin-right: 8px; }
+        .loader-blue { border: 2px solid #bfdbfe; border-top: 2px solid #2563eb; border-radius: 50%; width: 16px; height: 16px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; margin-right: 8px; }
+        
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        /* Scrollbar ซ่อนสำหรับแชท */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
@@ -69,7 +73,7 @@
                     <div>
                         <label class="block text-sm font-semibold mb-3 text-gray-800">แพลตฟอร์ม</label>
                         <div id="platformGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-                            <p class="text-sm text-gray-500 col-span-full">กำลังโหลดบริการ...</p>
+                            <p class="text-sm text-gray-500 col-span-full">กำลังโหลดบริการ กรุณารอสักครู่...</p>
                         </div>
                     </div>
                     <div id="categoryContainer" class="hidden transition-all">
@@ -133,11 +137,11 @@
                             <input type="file" id="slipUpload" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="readSlip(this)">
                             <div id="uploadPlaceholder">
                                 <p class="text-sm font-semibold text-gray-700">อัปโหลดสลิปโอนเงิน</p>
-                                <p class="text-xs text-gray-500 mt-1">ระบบจะสแกน QR Code อัตโนมัติ</p>
+                                <p class="text-xs text-gray-500 mt-1">ระบบจะอ่านตัวเลขจากสลิปอัตโนมัติ</p>
                             </div>
                             <img id="slipPreview" class="hidden max-h-48 mx-auto rounded-lg shadow-sm">
                         </div>
-                        <div id="slipStatusBox" class="hidden p-4 rounded-xl border text-sm font-semibold text-center"></div>
+                        <div id="slipStatusBox" class="hidden p-4 rounded-xl border text-sm font-semibold text-center mt-4"></div>
                         <button id="submitBtn" onclick="submitOrder()" class="w-full bg-black text-white font-bold py-4 rounded-xl mt-4 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed transition-all shadow-md active:scale-95" disabled>
                             ยืนยันและส่งคำสั่งซื้อ
                         </button>
@@ -165,7 +169,6 @@
                 </button>
             </div>
 
-            <!-- หน้าสร้าง Ticket -->
             <div id="ticketCreateView" class="p-6 flex-1 overflow-y-auto space-y-4">
                 <p class="text-sm text-gray-500 mb-4">เปิดห้องสนทนาเพื่อสอบถามปัญหาหรือติดตามยอด</p>
                 <div>
@@ -179,7 +182,6 @@
                 <button onclick="startNewTicket()" id="ticketStartBtn" class="w-full bg-black text-white font-bold py-3 rounded-xl text-sm transition-colors hover:bg-gray-800 mt-4">เริ่มการสนทนา</button>
             </div>
 
-            <!-- หน้าต่างแชท -->
             <div id="ticketChatView" class="hidden flex-1 flex flex-col h-full bg-gray-50">
                 <div id="chatHistory" class="flex-1 p-4 overflow-y-auto no-scrollbar space-y-3">
                     <!-- ข้อความจะถูกเพิ่มที่นี่ -->
@@ -221,7 +223,6 @@
                         <div class="relative">
                             <label class="block text-sm font-semibold mb-2">ค้นหาจาก ID หรือ ชื่อบริการ</label>
                             <input type="text" id="adminSearchInput" oninput="searchRawServices()" placeholder="พิมพ์ ID หรือ คำค้นหา..." class="w-full p-3 border border-gray-300 rounded-xl text-sm bg-white focus:border-black shadow-sm">
-                            <!-- Dropdown ผลลัพธ์ค้นหา -->
                             <div id="adminSearchResults" class="absolute z-10 w-full bg-white border border-gray-200 rounded-xl mt-1 shadow-lg hidden max-h-60 overflow-y-auto"></div>
                         </div>
                         
@@ -297,12 +298,10 @@
                         <button onclick="loadAdminTickets()" class="text-xs bg-gray-100 px-2 py-1 rounded">รีเฟรช</button>
                     </h3>
                     
-                    <!-- รายการห้องแชทที่เปิดอยู่ -->
                     <div id="adminTicketList" class="space-y-2 mb-4 overflow-y-auto max-h-40 border-b border-gray-100 pb-4">
                         <p class="text-sm text-gray-400 text-center">ไม่มีแชทที่รอดำเนินการ</p>
                     </div>
 
-                    <!-- หน้าต่างแชทฝั่งแอดมิน -->
                     <div id="adminChatContainer" class="hidden flex-1 flex flex-col bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
                         <div class="bg-gray-100 p-3 border-b border-gray-200 flex justify-between items-center">
                             <p class="text-sm font-bold" id="adminChatTitle">Ticket ID</p>
@@ -384,7 +383,7 @@
                     renderPlatforms();
                     renderAdminActiveServices(); 
                 } else {
-                    document.getElementById("platformGrid").innerHTML = '<p class="text-sm text-gray-500 font-semibold col-span-full">ยังไม่มีบริการในระบบ<br>แอดมินกรุณาตั้งค่าเพื่อเริ่มขาย</p>';
+                    document.getElementById("platformGrid").innerHTML = '<p class="text-sm text-gray-500 font-semibold col-span-full">ยังไม่มีบริการในระบบ</p>';
                     allServices = [];
                     renderAdminActiveServices();
                 }
@@ -479,26 +478,43 @@
             const qty = parseInt(document.getElementById("orderQuantity").value) || 0;
             const price = (qty / 1000) * parseFloat(currentService.sellRate);
             document.getElementById("totalPrice").innerText = price.toFixed(2);
-            if (finalSlipPayload) checkSlipLogic();
+            // เมื่อคำนวณใหม่ ให้ลบสลิปเก่าออก เพื่อให้คนอัปโหลดใหม่
+            if (finalSlipPayload) resetSlip();
             checkSubmitStatus();
         }
 
-        function extractPromptPayAmount(payload) {
-            let index = 0;
-            while (index < payload.length) {
-                let id = payload.substring(index, index + 2);
-                let lengthStr = payload.substring(index + 2, index + 4);
-                let length = parseInt(lengthStr, 10);
-                let value = payload.substring(index + 4, index + 4 + length);
-                if (id === "54") return parseFloat(value);
-                index += 4 + length;
+        // ==============================================
+        // ระบบตรวจสอบยอดด้วยรูปภาพสลิป (Tesseract OCR)
+        // ==============================================
+        function showSlipStatus(message, type) {
+            const box = document.getElementById("slipStatusBox");
+            box.className = "p-4 rounded-xl border text-sm font-semibold text-center mt-4"; 
+            box.classList.remove("hidden");
+            
+            if (type === "error") {
+                box.classList.add("bg-red-50", "border-red-200", "text-red-700");
+            } else if (type === "success") {
+                box.classList.add("bg-green-50", "border-green-200", "text-green-700");
+            } else if (type === "warning") {
+                box.classList.add("bg-blue-50", "border-blue-200", "text-blue-700");
+                message = `<span class="loader-blue"></span> ` + message;
             }
-            return null;
+            box.innerHTML = message;
         }
 
         function readSlip(input) {
             const file = input.files[0];
             if (!file) return;
+            
+            const requiredPrice = parseFloat(document.getElementById("totalPrice").innerText);
+            if (requiredPrice <= 0) {
+                showSlipStatus("ระบุจำนวนสินค้าก่อนอัปโหลดสลิป", "error");
+                input.value = ""; 
+                return;
+            }
+
+            showSlipStatus("กำลังประมวลผลรูปภาพ...", "warning");
+            
             const reader = new FileReader();
             reader.onload = function(e) {
                 finalSlipBase64 = e.target.result.split(',')[1]; 
@@ -508,53 +524,52 @@
                 preview.classList.remove("hidden");
                 
                 const img = new Image();
-                img.onload = function() {
+                img.onload = async function() {
+                    // 1. อ่าน QR Code เพื่อป้องกันสลิปซ้ำ
                     const canvas = document.getElementById("canvas");
                     const ctx = canvas.getContext("2d");
-                    canvas.width = img.width; canvas.height = img.height;
+                    canvas.width = img.width;
+                    canvas.height = img.height;
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
                     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                     const code = jsQR(imageData.data, imageData.width, imageData.height);
                     
                     if (code) {
-                        finalSlipPayload = code.data;
-                        checkSlipLogic();
+                        finalSlipPayload = code.data; 
+                        
+                        // 2. ใช้ Tesseract.js (AI) อ่านตัวเลขยอดโอนที่แสดงบนสลิป
+                        showSlipStatus("พบ QR Code กำลังสแกนหาตัวเลขยอดเงินในสลิป...", "warning");
+                        try {
+                            const { createWorker } = Tesseract;
+                            const worker = await createWorker('eng'); // ใช้ eng พอแล้วสำหรับการอ่านตัวเลข
+                            const ret = await worker.recognize(img);
+                            await worker.terminate();
+                            
+                            const text = ret.data.text.replace(/,/g, '').replace(/\s/g, ''); // ตัดคอมม่าออก
+                            const priceStr = requiredPrice.toFixed(2); // เช่น 0.26
+                            
+                            if (text.includes(priceStr)) {
+                                showSlipStatus(`ตรวจสอบสำเร็จ: พบยอดเงิน ฿${priceStr} ตรงกับคำสั่งซื้อ`, "success");
+                                isSlipValid = true;
+                            } else {
+                                showSlipStatus(`ไม่พบตัวเลขยอดชำระ ฿${priceStr} ที่แสดงในสลิป กรุณาตรวจสอบยอดโอนอีกครั้ง`, "error");
+                                isSlipValid = false;
+                            }
+                        } catch (err) {
+                            showSlipStatus("การสแกนตัวเลขอัตโนมัติล้มเหลว กรุณาลองอัปโหลดรูปใหม่", "error");
+                            isSlipValid = false;
+                        }
                     } else {
-                        showSlipStatus("ไม่พบข้อมูล QR Code", "error");
-                        isSlipValid = false; finalSlipPayload = null; checkSubmitStatus();
+                        showSlipStatus("ไม่พบ QR Code ในสลิป ไม่สามารถใช้ยืนยันการโอนเงินได้", "error");
+                        isSlipValid = false;
+                        finalSlipPayload = null;
                     }
+                    checkSubmitStatus();
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
-        }
-
-        function checkSlipLogic() {
-            const requiredPrice = parseFloat(document.getElementById("totalPrice").innerText);
-            if (requiredPrice <= 0) {
-                showSlipStatus("ระบุจำนวนสินค้าก่อนอัปโหลดสลิป", "error");
-                isSlipValid = false; return checkSubmitStatus();
-            }
-            const slipAmount = extractPromptPayAmount(finalSlipPayload);
-            if (slipAmount === null) {
-                showSlipStatus("ไม่พบยอดเงินใน QR Code", "error");
-                isSlipValid = false;
-            } else if (slipAmount !== requiredPrice) {
-                showSlipStatus(`ยอดเงินในสลิป (฿${slipAmount}) ไม่ตรงกับยอดชำระที่ต้องการ (฿${requiredPrice})`, "error");
-                isSlipValid = false;
-            } else {
-                showSlipStatus(`ตรวจสอบสำเร็จ: ยอดเงิน ฿${slipAmount} ตรงกับคำสั่งซื้อ`, "success");
-                isSlipValid = true;
-            }
-            checkSubmitStatus();
-        }
-
-        function showSlipStatus(message, type) {
-            const box = document.getElementById("slipStatusBox");
-            box.classList.remove("hidden", "bg-red-50", "border-red-200", "text-red-700", "bg-green-50", "border-green-200", "text-green-700");
-            if (type === "error") box.classList.add("bg-red-50", "border-red-200", "text-red-700");
-            else box.classList.add("bg-green-50", "border-green-200", "text-green-700");
-            box.innerText = message;
         }
 
         function resetSlip() {
@@ -581,7 +596,7 @@
         async function submitOrder() {
             const btn = document.getElementById("submitBtn");
             btn.disabled = true;
-            btn.innerHTML = `<span class="loader"></span> กำลังดำเนินการ...`;
+            btn.innerHTML = `<span class="loader border-white"></span> กำลังดำเนินการ...`;
             try {
                 const data = await gasRequest({
                     action: "submitOrder",
@@ -626,7 +641,7 @@
                 document.getElementById("ticketChatView").classList.remove("hidden");
                 loadUserChat();
                 if(chatPollingInterval) clearInterval(chatPollingInterval);
-                chatPollingInterval = setInterval(loadUserChat, 5000); // ดึงข้อมูลทุก 5 วิ
+                chatPollingInterval = setInterval(loadUserChat, 5000); 
             } else {
                 document.getElementById("ticketCreateView").classList.remove("hidden");
                 document.getElementById("ticketChatView").classList.add("hidden");
@@ -712,10 +727,10 @@
                     const bg = isMe ? "bg-black text-white" : "bg-white border border-gray-200 text-black";
                     const label = isMe ? "" : `<p class="text-[10px] text-gray-500 mb-1 ml-1">${m.sender === "admin" ? "แอดมิน" : "ลูกค้า"}</p>`;
                     html += `
-                        <div class="flex ${align}">
+                        <div class="flex ${align} mb-2">
                             <div class="max-w-[80%]">
                                 ${label}
-                                <div class="${bg} rounded-xl px-4 py-2 text-sm shadow-sm">
+                                <div class="${bg} rounded-xl px-4 py-2 text-sm shadow-sm break-words">
                                     ${m.text}
                                 </div>
                             </div>
@@ -727,7 +742,7 @@
         }
 
         // ==============================================
-        // ADMIN PANEL LOGIC (Search & Admin Chat)
+        // ADMIN PANEL LOGIC 
         // ==============================================
         function enterAdminMode() {
             const pwd = prompt("รหัสผ่านผู้ดูแลระบบ:");
@@ -740,7 +755,7 @@
                 renderAdminActiveServices();
                 loadAdminTickets();
                 if(adminChatPolling) clearInterval(adminChatPolling);
-                adminChatPolling = setInterval(loadAdminTickets, 10000); // รีเฟรชตั๋วแอดมินทุก 10 วิ
+                adminChatPolling = setInterval(loadAdminTickets, 10000); 
             } else if (pwd !== null) { alert("รหัสผ่านไม่ถูกต้อง"); }
         }
 
@@ -753,7 +768,6 @@
             fetchServices();
         }
 
-        // --- ระบบค้นหาบริการของ Admin ---
         async function loadRawServices() {
             try {
                 const data = await gasRequest({ action: "getRawServices" });
@@ -838,7 +852,6 @@
                 const res = await gasRequest({ action: "addService", data: data });
                 alert(res.message);
                 if(res.status === "success") {
-                    // Clear form
                     document.getElementById("adminServiceId").value = "";
                     document.getElementById("adminName").value = "";
                     await fetchServices();
@@ -871,7 +884,6 @@
             } catch(e) {}
         }
 
-        // --- ระบบ Chat ฝั่ง Admin ---
         async function loadAdminTickets() {
             try {
                 const res = await gasRequest({ action: "adminGetTickets" });
@@ -880,12 +892,12 @@
                     let html = '';
                     res.data.forEach(t => {
                         html += `
-                        <div onclick="openAdminChat('${t.ticketId}', '${t.topic}')" class="p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 flex justify-between items-center ${t.ticketId === adminActiveTicketId ? 'ring-2 ring-black' : ''}">
+                        <div onclick="openAdminChat('${t.ticketId}', '${t.topic}')" class="p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 flex justify-between items-center ${t.ticketId === adminActiveTicketId ? 'ring-2 ring-black bg-gray-100' : ''}">
                             <div>
                                 <p class="text-sm font-bold">${t.topic}</p>
                                 <p class="text-xs text-gray-500">ติดต่อ: ${t.contact}</p>
                             </div>
-                            <span class="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded">ใหม่</span>
+                            <span class="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded">สถานะ: เปิด</span>
                         </div>`;
                     });
                     list.innerHTML = html;
@@ -895,9 +907,7 @@
                     adminActiveTicketId = null;
                 }
                 
-                // ถ้ายืนอยู่ในห้องแชท ให้โหลดข้อความด้วย
                 if (adminActiveTicketId) loadAdminChatMessages();
-
             } catch (e) {}
         }
 
@@ -905,7 +915,7 @@
             adminActiveTicketId = id;
             document.getElementById("adminChatTitle").innerText = topic + " (" + id + ")";
             document.getElementById("adminChatContainer").classList.remove("hidden");
-            loadAdminTickets(); // รีเฟรชลิสต์เพื่อใส่กรอบสีดำ
+            loadAdminTickets(); 
         }
 
         async function loadAdminChatMessages() {
