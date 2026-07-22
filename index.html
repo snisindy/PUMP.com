@@ -132,6 +132,15 @@
                         ชำระเงิน
                     </h3>
                     <div class="space-y-4">
+                        
+                        <!-- แสดง QR Code สำหรับชำระเงิน -->
+                        <div class="mb-4 text-center p-5 bg-gray-50 rounded-xl border border-gray-200">
+                            <p class="text-sm font-bold text-gray-800 mb-3">สแกนเพื่อชำระเงิน</p>
+                            <img src="https://s.imgz.io/2026/07/15/IMG_75242612165b6fd16c31.jpeg" alt="QR Code" class="w-48 h-48 mx-auto rounded-lg shadow-sm border border-gray-200 object-cover">
+                            <p class="text-sm font-semibold text-gray-800 mt-4">ชื่อบัญชี: <span class="text-blue-600">คิงแอดส์</span></p>
+                        </div>
+
+                        <!-- อัปโหลดสลิป -->
                         <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer relative">
                             <input type="file" id="slipUpload" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="readSlip(this)">
                             <div id="uploadPlaceholder">
@@ -316,7 +325,6 @@
         </div>
     </div>
 
-    <!-- Canvas สำหรับ OCR ซ่อนไว้ -->
     <canvas id="canvas" class="hidden"></canvas>
 
     <script>
@@ -482,7 +490,7 @@
         }
 
         // ==============================================
-        // ระบบ AI OCR + QR Verification ปรับปรุงใหม่ 
+        // ระบบ AI OCR + QR Verification 
         // ==============================================
         function showSlipStatus(message, type) {
             const box = document.getElementById("slipStatusBox");
@@ -524,7 +532,6 @@
                 const img = new Image();
                 img.onload = async function() {
                     
-                    // 1. อ่าน QR Code
                     const canvas = document.getElementById("canvas");
                     const ctx = canvas.getContext("2d");
                     canvas.width = img.width; canvas.height = img.height;
@@ -538,7 +545,6 @@
                         showSlipStatus("พบ QR Code... กำลังสแกนตัวเลข (อาจใช้เวลาสักครู่)", "warning");
                         
                         try {
-                            // 2. ย่อขนาดภาพก่อนส่งให้ OCR เพื่อป้องกัน iPad ค้าง
                             const MAX_DIM = 800;
                             let scale = 1;
                             if (img.width > MAX_DIM || img.height > MAX_DIM) {
@@ -549,7 +555,6 @@
                             const ocrCtx = ocrCanvas.getContext("2d");
                             ocrCtx.drawImage(img, 0, 0, ocrCanvas.width, ocrCanvas.height);
 
-                            // 3. แปลงภาพเป็น ขาว-ดำ เคลียร์พื้นหลังสีเขียวของสลิปทิ้ง
                             let ocrImgData = ocrCtx.getImageData(0, 0, ocrCanvas.width, ocrCanvas.height);
                             let pixels = ocrImgData.data;
                             for (let i = 0; i < pixels.length; i += 4) {
@@ -559,13 +564,11 @@
                             }
                             ocrCtx.putImageData(ocrImgData, 0, 0);
 
-                            // 4. สแกนตัวเลขด้วย Tesseract AI
                             const { createWorker } = Tesseract;
                             const worker = await createWorker('eng'); 
                             const ret = await worker.recognize(ocrCanvas);
                             await worker.terminate();
                             
-                            // 5. ดึงกลุ่มตัวเลขออกมาทั้งหมด
                             let text = ret.data.text.replace(/O/g, '0').replace(/o/g, '0');
                             let possibleNumbers = text.match(/\d+(?:[.,]\d+)?/g);
                             let isMatched = false;
@@ -573,7 +576,6 @@
                             if (possibleNumbers) {
                                 for (let numStr of possibleNumbers) {
                                     let parsedNum = parseFloat(numStr.replace(',', '.'));
-                                    // เทียบยอด หากมีตัวเลขตรงกับยอด ให้ผ่านทันที
                                     if (Math.abs(parsedNum - requiredPrice) < 0.01) {
                                         isMatched = true;
                                         break;
