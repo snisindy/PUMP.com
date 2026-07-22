@@ -297,7 +297,7 @@
             fetchServices();
         };
 
-        // ระบบติดต่อ GAS ป้องกัน CORS
+        // ระบบติดต่อ GAS 
         async function gasRequest(payload) {
             try {
                 const res = await fetch(GAS_API_URL, { 
@@ -367,14 +367,18 @@
         function renderPlatforms() {
             const platforms = [...new Set(allServices.map(s => s.platform))].filter(Boolean);
             const grid = document.getElementById("platformGrid");
-            grid.innerHTML = "";
+            
+            // แก้ไขปัญหาหน้าเว็บค้างด้วยการรวม String
+            let htmlOptions = '';
             platforms.forEach(p => {
-                const card = document.createElement("div");
-                card.className = "platform-card border border-gray-200 rounded-xl p-3 text-center cursor-pointer hover:shadow-md transition-all";
-                card.innerHTML = `${getPlatformIcon(p)} <p class="text-xs font-bold mt-2 text-gray-800 truncate">${p}</p>`;
-                card.onclick = () => selectPlatform(p, card);
-                grid.appendChild(card);
+                const safeP = p.replace(/'/g, "\\'");
+                htmlOptions += `
+                    <div class="platform-card border border-gray-200 rounded-xl p-3 text-center cursor-pointer hover:shadow-md transition-all" onclick="selectPlatform('${safeP}', this)">
+                        ${getPlatformIcon(p)} 
+                        <p class="text-xs font-bold mt-2 text-gray-800 truncate">${p}</p>
+                    </div>`;
             });
+            grid.innerHTML = htmlOptions;
         }
 
         function selectPlatform(platform, element) {
@@ -382,9 +386,12 @@
             element.classList.add("active");
             activePlatform = platform;
             const categories = [...new Set(allServices.filter(s => s.platform === platform).map(s => s.category))];
+            
             const select = document.getElementById("categorySelect");
-            select.innerHTML = '<option value="">เลือกหมวดหมู่</option>';
-            categories.forEach(c => select.innerHTML += `<option value="${c}">${c}</option>`);
+            let html = '<option value="">เลือกหมวดหมู่</option>';
+            categories.forEach(c => html += `<option value="${c}">${c}</option>`);
+            select.innerHTML = html;
+            
             document.getElementById("categoryContainer").classList.remove("hidden");
             document.getElementById("serviceContainer").classList.add("hidden");
             resetServiceSelection();
@@ -393,9 +400,12 @@
         function filterServices() {
             const category = document.getElementById("categorySelect").value;
             const services = allServices.filter(s => s.platform === activePlatform && s.category === category);
+            
             const select = document.getElementById("serviceSelect");
-            select.innerHTML = '<option value="">เลือกบริการที่ต้องการ</option>';
-            services.forEach(s => select.innerHTML += `<option value="${s.serviceId}">${s.name}</option>`);
+            let html = '<option value="">เลือกบริการที่ต้องการ</option>';
+            services.forEach(s => html += `<option value="${s.serviceId}">${s.name}</option>`);
+            select.innerHTML = html;
+
             if (category) document.getElementById("serviceContainer").classList.remove("hidden");
             else document.getElementById("serviceContainer").classList.add("hidden");
             resetServiceSelection();
@@ -592,7 +602,7 @@
             if(!topic || !msg || !contact) return alert("กรุณากรอกข้อมูลให้ครบทุกช่อง");
             
             btn.disabled = true;
-            btn.innerHTML = `<span class="loader"></span> กำลังส่ง...`;
+            btn.innerHTML = `<span class="loader border-white"></span> กำลังส่ง...`;
             try {
                 const data = await gasRequest({ action: "submitTicket", data: { topic, message: msg, contact } });
                 if (data.status === "success") {
@@ -600,7 +610,7 @@
                     document.getElementById("ticketTopic").value = "";
                     document.getElementById("ticketMsg").value = "";
                     document.getElementById("ticketContact").value = "";
-                    toggleTicketModal(); // ปิด Modal อัตโนมัติ
+                    toggleTicketModal(); 
                 } else {
                     alert("ข้อผิดพลาด: " + data.message);
                 }
@@ -617,7 +627,7 @@
             if (pwd === "0000s") {
                 document.getElementById("mainAppView").classList.add("hidden");
                 document.getElementById("adminNavBtn").classList.add("hidden");
-                document.getElementById("ticketFab").classList.add("hidden"); // ซ่อนปุ่ม Ticket
+                document.getElementById("ticketFab").classList.add("hidden"); 
                 document.getElementById("adminAppView").classList.remove("hidden");
                 loadRawServices();
                 renderAdminActiveServices();
@@ -629,7 +639,7 @@
         function exitAdminMode() {
             document.getElementById("mainAppView").classList.remove("hidden");
             document.getElementById("adminNavBtn").classList.remove("hidden");
-            document.getElementById("ticketFab").classList.remove("hidden"); // แสดงปุ่ม Ticket
+            document.getElementById("ticketFab").classList.remove("hidden"); 
             document.getElementById("adminAppView").classList.add("hidden");
             fetchServices();
         }
@@ -640,10 +650,14 @@
                 if(data.status === "success") {
                     rawServices = data.data;
                     const select = document.getElementById("adminRawSelect");
-                    select.innerHTML = '<option value="">-- เลือกรายการเพื่อนำไปตั้งราคา --</option>';
+                    
+                    // ป้องกันบราวเซอร์ค้างจากการยัดข้อมูลมหาศาลด้วย innerHTML loop
+                    let htmlOptions = '<option value="">-- เลือกรายการเพื่อนำไปตั้งราคา --</option>';
                     rawServices.forEach(s => {
-                        select.innerHTML += `<option value="${s.serviceId}">[ID: ${s.serviceId}] ${s.name.substring(0,60)}...</option>`;
+                        const safeName = s.name ? s.name.substring(0,70).replace(/</g, "&lt;").replace(/>/g, "&gt;") : "No Name";
+                        htmlOptions += `<option value="${s.serviceId}">[ID: ${s.serviceId}] ${safeName}...</option>`;
                     });
+                    select.innerHTML = htmlOptions;
                 } else {
                     alert("โหลดข้อมูลล้มเหลว: " + data.message);
                 }
@@ -722,13 +736,15 @@
 
         function renderAdminActiveServices() {
             const tbody = document.getElementById("adminActiveList");
-            tbody.innerHTML = "";
             if(allServices.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-gray-400">ยังไม่มีบริการที่ตั้งค่าไว้</td></tr>`;
                 return;
             }
+            
+            // ป้องกันบราวเซอร์ค้างจากการยัดข้อมูลมหาศาลด้วย innerHTML loop
+            let htmlTable = '';
             allServices.forEach(s => {
-                tbody.innerHTML += `
+                htmlTable += `
                     <tr class="border-b hover:bg-gray-50 transition-colors">
                         <td class="px-3 py-3 font-semibold">${s.serviceId}</td>
                         <td class="px-3 py-3 text-xs truncate max-w-xs" title="${s.name}">${s.name}</td>
@@ -740,6 +756,7 @@
                     </tr>
                 `;
             });
+            tbody.innerHTML = htmlTable;
         }
 
         async function adminDeleteService(id) {
