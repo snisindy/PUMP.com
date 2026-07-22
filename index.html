@@ -10,7 +10,6 @@
     <link rel="apple-touch-icon" href="https://s.imgz.io/2026/07/21/IMG_6481018b99c0e19bc4b2.jpeg">
     <title>SNI Sindy - SMM Panel</title>
     
-    <!-- Libraries สำหรับ QR Code และตัวอ่านอักษร (OCR) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -207,7 +206,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- คอลัมน์ซ้าย: จัดการร้านค้า -->
             <div class="lg:col-span-2 space-y-6">
                 <!-- 1. ซิงค์ข้อมูล -->
                 <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
@@ -318,6 +316,7 @@
         </div>
     </div>
 
+    <!-- Canvas สำหรับ OCR ซ่อนไว้ -->
     <canvas id="canvas" class="hidden"></canvas>
 
     <script>
@@ -392,10 +391,10 @@
 
         function getPlatformIcon(name) {
             const n = name.toLowerCase();
-            if (n.includes("facebook") || n.includes("fb")) return `<div class="w-10 h-10 mx-auto bg-blue-600 text-white rounded flex items-center justify-center font-bold text-xl">f</div>`;
-            if (n.includes("instagram") || n.includes("ig")) return `<div class="w-10 h-10 mx-auto bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white rounded flex items-center justify-center font-bold text-xl">ig</div>`;
+            if (n.includes("facebook")) return `<div class="w-10 h-10 mx-auto bg-blue-600 text-white rounded flex items-center justify-center font-bold text-xl">f</div>`;
+            if (n.includes("instagram")) return `<div class="w-10 h-10 mx-auto bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white rounded flex items-center justify-center font-bold text-xl">ig</div>`;
             if (n.includes("tiktok")) return `<div class="w-10 h-10 mx-auto bg-black text-white rounded flex items-center justify-center font-bold text-xl">t</div>`;
-            if (n.includes("youtube") || n.includes("yt")) return `<div class="w-10 h-10 mx-auto bg-red-600 text-white rounded flex items-center justify-center font-bold text-xl">y</div>`;
+            if (n.includes("youtube")) return `<div class="w-10 h-10 mx-auto bg-red-600 text-white rounded flex items-center justify-center font-bold text-xl">y</div>`;
             if (n.includes("twitter") || n.includes("x")) return `<div class="w-10 h-10 mx-auto bg-black text-white rounded flex items-center justify-center font-bold text-xl">X</div>`;
             if (n.includes("line")) return `<div class="w-10 h-10 mx-auto bg-green-500 text-white rounded flex items-center justify-center font-bold text-xl">L</div>`;
             return `<div class="w-10 h-10 mx-auto bg-gray-700 text-white rounded flex items-center justify-center font-bold text-xl">#</div>`;
@@ -478,13 +477,12 @@
             const qty = parseInt(document.getElementById("orderQuantity").value) || 0;
             const price = (qty / 1000) * parseFloat(currentService.sellRate);
             document.getElementById("totalPrice").innerText = price.toFixed(2);
-            // เมื่อคำนวณใหม่ ให้ลบสลิปเก่าออก เพื่อให้คนอัปโหลดใหม่
-            if (finalSlipPayload) resetSlip();
+            if (finalSlipPayload) resetSlip(); 
             checkSubmitStatus();
         }
 
         // ==============================================
-        // ระบบตรวจสอบยอดด้วยรูปภาพสลิป (Tesseract OCR)
+        // ระบบ AI OCR + QR Verification ปรับปรุงใหม่ 
         // ==============================================
         function showSlipStatus(message, type) {
             const box = document.getElementById("slipStatusBox");
@@ -525,11 +523,11 @@
                 
                 const img = new Image();
                 img.onload = async function() {
-                    // 1. อ่าน QR Code เพื่อป้องกันสลิปซ้ำ
+                    
+                    // 1. อ่าน QR Code
                     const canvas = document.getElementById("canvas");
                     const ctx = canvas.getContext("2d");
-                    canvas.width = img.width;
-                    canvas.height = img.height;
+                    canvas.width = img.width; canvas.height = img.height;
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                     
                     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -537,33 +535,66 @@
                     
                     if (code) {
                         finalSlipPayload = code.data; 
+                        showSlipStatus("พบ QR Code... กำลังสแกนตัวเลข (อาจใช้เวลาสักครู่)", "warning");
                         
-                        // 2. ใช้ Tesseract.js (AI) อ่านตัวเลขยอดโอนที่แสดงบนสลิป
-                        showSlipStatus("พบ QR Code กำลังสแกนหาตัวเลขยอดเงินในสลิป...", "warning");
                         try {
+                            // 2. ย่อขนาดภาพก่อนส่งให้ OCR เพื่อป้องกัน iPad ค้าง
+                            const MAX_DIM = 800;
+                            let scale = 1;
+                            if (img.width > MAX_DIM || img.height > MAX_DIM) {
+                                scale = Math.min(MAX_DIM / img.width, MAX_DIM / img.height);
+                            }
+                            const ocrCanvas = document.createElement("canvas");
+                            ocrCanvas.width = img.width * scale; ocrCanvas.height = img.height * scale;
+                            const ocrCtx = ocrCanvas.getContext("2d");
+                            ocrCtx.drawImage(img, 0, 0, ocrCanvas.width, ocrCanvas.height);
+
+                            // 3. แปลงภาพเป็น ขาว-ดำ เคลียร์พื้นหลังสีเขียวของสลิปทิ้ง
+                            let ocrImgData = ocrCtx.getImageData(0, 0, ocrCanvas.width, ocrCanvas.height);
+                            let pixels = ocrImgData.data;
+                            for (let i = 0; i < pixels.length; i += 4) {
+                                let v = 0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2];
+                                let val = v < 160 ? 0 : 255; 
+                                pixels[i] = pixels[i+1] = pixels[i+2] = val;
+                            }
+                            ocrCtx.putImageData(ocrImgData, 0, 0);
+
+                            // 4. สแกนตัวเลขด้วย Tesseract AI
                             const { createWorker } = Tesseract;
-                            const worker = await createWorker('eng'); // ใช้ eng พอแล้วสำหรับการอ่านตัวเลข
-                            const ret = await worker.recognize(img);
+                            const worker = await createWorker('eng'); 
+                            const ret = await worker.recognize(ocrCanvas);
                             await worker.terminate();
                             
-                            const text = ret.data.text.replace(/,/g, '').replace(/\s/g, ''); // ตัดคอมม่าออก
-                            const priceStr = requiredPrice.toFixed(2); // เช่น 0.26
-                            
-                            if (text.includes(priceStr)) {
-                                showSlipStatus(`ตรวจสอบสำเร็จ: พบยอดเงิน ฿${priceStr} ตรงกับคำสั่งซื้อ`, "success");
+                            // 5. ดึงกลุ่มตัวเลขออกมาทั้งหมด
+                            let text = ret.data.text.replace(/O/g, '0').replace(/o/g, '0');
+                            let possibleNumbers = text.match(/\d+(?:[.,]\d+)?/g);
+                            let isMatched = false;
+
+                            if (possibleNumbers) {
+                                for (let numStr of possibleNumbers) {
+                                    let parsedNum = parseFloat(numStr.replace(',', '.'));
+                                    // เทียบยอด หากมีตัวเลขตรงกับยอด ให้ผ่านทันที
+                                    if (Math.abs(parsedNum - requiredPrice) < 0.01) {
+                                        isMatched = true;
+                                        break;
+                                    }
+                                }
+                            }
+
+                            if (isMatched) {
+                                showSlipStatus(`ตรวจสอบสำเร็จ: พบยอดเงิน ฿${requiredPrice.toFixed(2)} บนสลิป`, "success");
                                 isSlipValid = true;
                             } else {
-                                showSlipStatus(`ไม่พบตัวเลขยอดชำระ ฿${priceStr} ที่แสดงในสลิป กรุณาตรวจสอบยอดโอนอีกครั้ง`, "error");
+                                showSlipStatus(`ไม่พบตัวเลขยอดชำระ ฿${requiredPrice.toFixed(2)} บนสลิป กรุณาตรวจสอบยอดโอนอีกครั้ง`, "error");
                                 isSlipValid = false;
                             }
                         } catch (err) {
-                            showSlipStatus("การสแกนตัวเลขอัตโนมัติล้มเหลว กรุณาลองอัปโหลดรูปใหม่", "error");
+                            showSlipStatus("การประมวลผลรูปล้มเหลว กรุณาถ่ายสลิปใหม่ให้ชัดเจน", "error");
                             isSlipValid = false;
                         }
                     } else {
-                        showSlipStatus("ไม่พบ QR Code ในสลิป ไม่สามารถใช้ยืนยันการโอนเงินได้", "error");
-                        isSlipValid = false;
-                        finalSlipPayload = null;
+                        showSlipStatus("ไม่พบ QR Code ในสลิป ไม่สามารถตรวจสอบได้", "error");
+                        isSlipValid = false; finalSlipPayload = null;
                     }
                     checkSubmitStatus();
                 };
@@ -616,7 +647,7 @@
                     btn.disabled = false; btn.innerHTML = "ยืนยันและส่งคำสั่งซื้อ";
                 }
             } catch (e) {
-                alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+                alert("คำสั่งซื้อล้มเหลว: " + e.message);
                 btn.disabled = false; btn.innerHTML = "ยืนยันและส่งคำสั่งซื้อ";
             }
         }
@@ -711,7 +742,7 @@
 
         function renderTempMessage(containerId, text, myRole) {
             const container = document.getElementById(containerId);
-            container.innerHTML += `<div class="flex justify-end"><div class="bg-gray-200 text-gray-500 rounded-xl px-4 py-2 text-sm max-w-[80%]">${text} <span class="text-[10px] ml-2">...</span></div></div>`;
+            container.innerHTML += `<div class="flex justify-end mb-2"><div class="bg-gray-200 text-gray-500 rounded-xl px-4 py-2 text-sm max-w-[80%]">${text} <span class="text-[10px] ml-2">...</span></div></div>`;
             container.scrollTop = container.scrollHeight;
         }
 
