@@ -36,7 +36,7 @@
     </nav>
 
     <!-- ============================================== -->
-    <!-- หน้าบ้านของผู้ใช้งานทั่วไป -->
+    <!-- หน้าบ้านของผู้ใช้งานทั่วไป (Main Store) -->
     <!-- ============================================== -->
     <div id="mainAppView">
         <div class="banner-gradient max-w-4xl mx-auto px-6 py-10 mb-6 text-center border-b border-gray-200 shadow-sm rounded-b-xl">
@@ -266,7 +266,6 @@
         // =====================================
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyjX2q2KXQZt6TbRjEyWJ0OCxHvByN2BzAMU1MNdjDg9eug0LvDvasZE3Ja6Zz9K0zb/exec"; 
         
-        // State
         let allServices = [];
         let rawServices = [];
         let currentService = null;
@@ -280,7 +279,6 @@
             fetchServices();
         };
 
-        // ฟังก์ชันครอบสำหรับดักจับ Error แบบละเอียด
         async function gasRequest(payload) {
             try {
                 const res = await fetch(GAS_API_URL, { 
@@ -295,8 +293,7 @@
                 try {
                     return JSON.parse(textResponse);
                 } catch (jsonError) {
-                    console.error("ระบบไม่สามารถแปลงค่า JSON ได้:", textResponse);
-                    throw new Error("ข้อผิดพลาดจาก Google App Script: " + textResponse.substring(0, 100));
+                    throw new Error("ข้อผิดพลาดจาก Server: " + textResponse.substring(0, 100));
                 }
             } catch (networkError) {
                 throw new Error(networkError.message);
